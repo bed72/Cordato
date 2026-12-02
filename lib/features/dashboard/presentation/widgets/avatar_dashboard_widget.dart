@@ -12,6 +12,8 @@ import 'package:cordato/features/user/presentation/widgets/generated_user_avatar
 
 final class const AvatarDashboardWidget({super.key, required final String seed})
     extends StatelessWidget {
+  static const size = 48.0;
+
   @override
   Widget build(BuildContext context) {
     return Semantics(
@@ -22,7 +24,7 @@ final class const AvatarDashboardWidget({super.key, required final String seed})
         onPress: () => _openUser(context),
         child: ClipRRect(
           borderRadius: context.radius.cornerRadius100,
-          child: GeneratedUserAvatarWidget(seed: seed, size: 48.0),
+          child: GeneratedUserAvatarWidget(seed: seed, size: size),
         ),
       ),
     );

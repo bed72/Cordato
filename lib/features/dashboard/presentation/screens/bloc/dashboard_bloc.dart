@@ -59,7 +59,7 @@ final class DashboardBloc({
       _ => 0,
     };
 
-    DateTime month = DateTime(
+    final month = DateTime(
       previous.selectedMonth.year,
       previous.selectedMonth.month + offset,
     );
@@ -81,24 +81,16 @@ final class DashboardBloc({
             selectedMonth: month,
             metrics: previous.metrics,
             expenses: previous.expenses,
-            firstMonth: previous.firstMonth,
             currentMonth: previous.currentMonth,
             hasNoExpenseHistory: previous.hasNoExpenseHistory,
           ),
         );
         return;
       }
+
       final (user, history) = await (_getUser(emit), _getHistory()).wait;
       if (!_active(emit)) return;
-      final date = history?.items.firstOrNull?.occurredOn;
-      final firstMonth = date == null ? null : DateTime(date.year, date.month);
-      if (history != null) {
-        final minimum =
-            firstMonth == null || firstMonth.isAfter(previous.currentMonth)
-            ? previous.currentMonth
-            : firstMonth;
-        if (month.isBefore(minimum)) month = minimum;
-      }
+
       final end = DateTime(month.year, month.month + 1, 0);
       final (metrics, expenses) = await (
         Future.sync(
@@ -108,11 +100,14 @@ final class DashboardBloc({
             groupBy: .category,
           ),
         ),
+
         Future.sync(
           () => _expenseRepository.get(pageSize: 6, from: month, to: end),
         ),
       ).wait;
+
       if (!_active(emit)) return;
+
       emit(
         DashboardState(
           user: user,
@@ -120,13 +115,13 @@ final class DashboardBloc({
           metrics: metrics,
           expenses: expenses,
           selectedMonth: month,
-          firstMonth: firstMonth,
           currentMonth: previous.currentMonth,
           hasNoExpenseHistory: history != null && history.items.isEmpty,
         ),
       );
     } catch (error) {
       if (!_active(emit)) return;
+
       emit(
         DashboardState(
           currentMonth: previous.currentMonth,

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 import 'package:cordato/features/core/presentation/extensions/context_extension.dart';
 
@@ -21,7 +22,10 @@ final class const UserNameWidget({
         child: _UserNameContentWidget(
           name: 'Cordato',
           greeting: greeting(),
-          seed: 'cordato-placeholder',
+          avatar: Bone.square(
+            size: AvatarDashboardWidget.size,
+            borderRadius: context.radius.cornerRadius100,
+          ),
         ),
       );
     }
@@ -29,21 +33,21 @@ final class const UserNameWidget({
     return _UserNameContentWidget(
       greeting: greeting(),
       name: user?.displayName ?? 'Cordato',
-      seed: user?.seed ?? 'cordato-placeholder',
+      avatar: AvatarDashboardWidget(seed: user?.seed ?? 'cordato-placeholder'),
     );
   }
 }
 
 final class const _UserNameContentWidget({
   required final String name,
-  required final String seed,
+  required final Widget avatar,
   required final String greeting,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     spacing: 12.0,
     children: [
-      AvatarDashboardWidget(seed: seed),
+      avatar,
       Expanded(
         child: Column(
           mainAxisAlignment: .center,

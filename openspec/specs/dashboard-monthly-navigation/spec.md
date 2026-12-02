@@ -3,6 +3,9 @@
 > Arquitetura de execução: Bloc e contratos em application, não commands/Left.
 > Consulte [a precedência atual](../../README.md). Retorno da listagem recarrega
 > mesmo sem alteração; retorno do cadastro exige resultado confirmado.
+> A regra vigente de navegação é a do [README](../../../README.md#estado-atual):
+> as setas permitem meses anteriores e futuros, inclusive vazios. O histórico
+> não limita a navegação nem ajusta a seleção durante a recarga.
 
 ## Purpose
 

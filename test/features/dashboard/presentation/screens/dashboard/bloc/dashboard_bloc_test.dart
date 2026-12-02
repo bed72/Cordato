@@ -160,7 +160,6 @@ void main() {
       expect(bloc.state.user, same(profile));
       expect(bloc.state.metrics!.total, 0);
       expect(bloc.state.expenses!.items, isEmpty);
-      expect(bloc.state.firstMonth, DateTime(2024, 1));
       await send(DashboardOpened());
       expect(states.length, 2);
       verify(() => users.get()).called(1);
@@ -249,7 +248,6 @@ void main() {
 
       expect(state.isEmpty, isTrue);
       expect(state.hasNoExpenseHistory, isFalse);
-      expect(state.firstMonth, DateTime(2024, 1));
     });
 
     test('failed history does not fabricate first use', () async {
@@ -261,7 +259,6 @@ void main() {
 
       expect(state.isEmpty, isTrue);
       expect(state.hasNoExpenseHistory, isFalse);
-      expect(state.firstMonth, isNull);
     });
 
     test('profile refresh preserves confirmed empty history', () async {
@@ -386,15 +383,15 @@ void main() {
           await send(DashboardOpened());
           expect(bloc.state.phase, DashboardPhaseEnum.ready);
           expect(bloc.state.user, same(profile));
-          expect(bloc.state.firstMonth, isNull);
-          expect(bloc.state.canGoBack, isFalse);
+          expect(bloc.state.canGoBack, isTrue);
+          expect(bloc.state.canGoForward, isTrue);
           expect(bloc.state.financialError, isNull);
         },
       );
     }
   });
 
-  group('Civil periods and history boundaries', () {
+  group('Civil periods and month navigation', () {
     for (final date in [DateTime(2026, 1, 20), DateTime(2024, 3, 10)]) {
       test(
         'loads the complete civil interval across ${date.year}-${date.month}',
@@ -430,28 +427,57 @@ void main() {
       );
     }
 
-    test('blocks future months and months before the first expense', () async {
-      when(history).thenAnswer((_) async => page([DateTime(2026, 10)]));
-      await send(DashboardOpened());
-      final ready = bloc.state;
-      clearInteractions(metricsRepository);
-      await send(DashboardPreviousMonthRequested());
-      await send(DashboardNextMonthRequested());
-      expect(bloc.state, same(ready));
-      verifyZeroInteractions(metricsRepository);
-    });
-
-    test(
-      'returns to the current month without navigating into the future',
-      () async {
+    for (final dates in [<DateTime>[], [DateTime(2026, 10)]]) {
+      test('navigates through empty months with history $dates', () async {
+        when(history).thenAnswer((_) async => page(dates));
         await send(DashboardOpened());
-        await send(DashboardPreviousMonthRequested());
+        expect(bloc.state.canGoBack, isTrue);
         expect(bloc.state.canGoForward, isTrue);
+
+        await send(DashboardPreviousMonthRequested());
+        expect(bloc.state.selectedMonth, DateTime(2026, 9));
+        expect(bloc.state.isEmpty, isTrue);
+
         await send(DashboardNextMonthRequested());
         expect(bloc.state.selectedMonth, DateTime(2026, 10));
-        expect(bloc.state.canGoForward, isFalse);
-      },
-    );
+        await send(DashboardNextMonthRequested());
+        expect(bloc.state.selectedMonth, DateTime(2026, 11));
+        expect(bloc.state.isEmpty, isTrue);
+
+        verify(
+          () => metricsRepository.getExpenses(
+            startDate: DateTime(2026, 11),
+            endDate: DateTime(2026, 11, 30),
+            groupBy: .category,
+          ),
+        ).called(1);
+        verify(
+          () => expenses.get(
+            pageSize: 6,
+            from: DateTime(2026, 11),
+            to: DateTime(2026, 11, 30),
+          ),
+        ).called(1);
+      });
+    }
+
+    for (final boundary in [
+      (month: DateTime(1), event: DashboardPreviousMonthRequested()),
+      (month: DateTime(9999, 12), event: DashboardNextMonthRequested()),
+    ]) {
+      test('blocks navigation beyond ${boundary.month}', () async {
+        await bloc.close();
+        bloc = create(date: boundary.month);
+        await send(DashboardOpened());
+        final ready = bloc.state;
+        clearInteractions(metricsRepository);
+
+        await send(boundary.event);
+
+        expect(bloc.state, same(ready));
+        verifyZeroInteractions(metricsRepository);
+      });
+    }
 
     test(
       'blocked events neither cancel nor queue work during loading',
@@ -478,12 +504,12 @@ void main() {
       },
     );
 
-    test('reads the first historical civil month once and ignores opaque continuations', () async {
+    test('checks for existing expenses without fetching more history pages', () async {
       when(history).thenAnswer(
         (_) async => page([DateTime.utc(2000, 2, 29, 23)], nextPage: 2),
       );
       await send(DashboardOpened());
-      expect(bloc.state.firstMonth, DateTime(2000, 2));
+      expect(bloc.state.hasNoExpenseHistory, isFalse);
       verify(history).called(1);
       verify(
         () => expenses.get(
@@ -495,46 +521,27 @@ void main() {
       verifyNoMoreInteractions(expenses);
     });
 
-    test('successful empty history has no previous month and does not fabricate a limit', () async {
-      when(history).thenAnswer((_) async => page([]));
-      await send(DashboardOpened());
-      expect(bloc.state.phase, DashboardPhaseEnum.ready);
-      expect(bloc.state.firstMonth, isNull);
-      expect(bloc.state.canGoBack, isFalse);
-    });
-
-    test(
-      'refresh preserves the selected month when history still allows it',
-      () async {
-        await send(DashboardOpened());
-        await send(DashboardPreviousMonthRequested());
-        await send(DashboardRefreshRequested());
-        expect(bloc.state.selectedMonth, DateTime(2026, 9));
-        expect(bloc.state.metrics!.startDate, DateTime(2026, 9));
-      },
-    );
-
     for (final dates in [
       <DateTime>[],
       [DateTime(2026, 10)],
       [DateTime(2027)],
     ]) {
       test(
-        'refresh adjusts selection for updated history $dates without passing the current month',
+        'refresh preserves the selected month with updated history $dates',
         () async {
           await send(DashboardOpened());
           await send(DashboardPreviousMonthRequested());
           when(history).thenAnswer((_) async => page(dates));
           await send(DashboardRefreshRequested());
-          expect(bloc.state.selectedMonth, DateTime(2026, 10));
-          expect(bloc.state.metrics!.startDate, DateTime(2026, 10));
-          expect(bloc.state.canGoBack, isFalse);
-          expect(bloc.state.canGoForward, isFalse);
+          expect(bloc.state.selectedMonth, DateTime(2026, 9));
+          expect(bloc.state.metrics!.startDate, DateTime(2026, 9));
+          expect(bloc.state.canGoBack, isTrue);
+          expect(bloc.state.canGoForward, isTrue);
         },
       );
     }
 
-    test('history failure preserves a past selection and disables the previous month', () async {
+    test('history failure preserves a past selection and navigation', () async {
       await send(DashboardOpened());
       await send(DashboardPreviousMonthRequested());
       when(history)
@@ -542,7 +549,7 @@ void main() {
       await send(DashboardRefreshRequested());
       expect(bloc.state.selectedMonth, DateTime(2026, 9));
       expect(bloc.state.metrics!.startDate, DateTime(2026, 9));
-      expect(bloc.state.canGoBack, isFalse);
+      expect(bloc.state.canGoBack, isTrue);
       expect(bloc.state.canGoForward, isTrue);
     });
   });
@@ -680,7 +687,7 @@ void main() {
         expect(bloc.state.user, same(updatedProfile));
         expect(bloc.state.metrics, same(previous.metrics));
         expect(bloc.state.expenses, same(previous.expenses));
-        expect(bloc.state.firstMonth, previous.firstMonth);
+        expect(bloc.state.selectedMonth, previous.selectedMonth);
         verifyZeroInteractions(expenses);
         verifyZeroInteractions(metricsRepository);
       },

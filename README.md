@@ -94,7 +94,8 @@ histórico. A revisão não altera visibilidade nem autoriza reescrita do Git.
   baseadas no histórico local.
 - Resumo mensal e distribuição por categoria com dinheiro em centavos inteiros
   de BRL, derivados das despesas SQLite.
-- Entrada na Dashboard, sem autenticação.
+- A Dashboard abre no mês atual, sem autenticação. As setas permitem consultar
+  meses anteriores e futuros, inclusive meses sem despesas.
 - Widget Android/iOS com resumo do mês e atalho para Nova despesa.
 - Configurações com Perfil local, Dados, Informações e Apoio voluntário via Pix.
 - Exportação CSV de todo o histórico local, com compartilhamento nativo.
@@ -253,7 +254,7 @@ do sistema. Hot reload não instala ou atualiza a extensão.
 
 O toque abre Dashboard → Nova despesa, sem login. Uma criação já aberta mantém
 a entrada; edição por ID não é confundida com criação. O resumo mostra somente
-o mês atual, independentemente do filtro histórico da Dashboard.
+o mês atual, independentemente do mês selecionado na Dashboard.
 
 O fluxo solicita atualização ao iniciar e após confirmação das mutações SQLite.
 Create/update aguardam commit; delete aguarda a instrução atômica. Publicar um

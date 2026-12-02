@@ -7,7 +7,6 @@ import 'package:cordato/features/dashboard/presentation/enums/dashboard_phase_en
 final class DashboardState({
   DateTime? currentMonth,
   final UserEntity? user,
-  final DateTime? firstMonth,
   final DateTime? _selectedMonth,
   final ExpensePageEntity? expenses,
   final ErrorsEntity? financialError,
@@ -15,6 +14,9 @@ final class DashboardState({
   final bool hasNoExpenseHistory = false,
   final DashboardPhaseEnum phase = .loading,
 }) {
+  static final _firstSupportedMonth = DateTime(1);
+  static final _lastSupportedMonth = DateTime(9999, 12);
+
   final DateTime _referenceDate = currentMonth ?? .now();
 
   bool get canRetry => phase == .failure;
@@ -27,9 +29,7 @@ final class DashboardState({
   DateTime get currentMonth =>
       DateTime(_referenceDate.year, _referenceDate.month);
   bool get canGoForward =>
-      phase == .ready && selectedMonth.isBefore(currentMonth);
+      phase == .ready && selectedMonth.isBefore(_lastSupportedMonth);
   bool get canGoBack =>
-      phase == .ready &&
-      firstMonth != null &&
-      selectedMonth.isAfter(firstMonth!);
+      phase == .ready && selectedMonth.isAfter(_firstSupportedMonth);
 }
