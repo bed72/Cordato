@@ -67,5 +67,9 @@ enum AssetEnum({required final String alt, required final String source}) {
     alt: 'Cuidados pessoais',
     source: 'assets/images/categories/personal_care.webp',
   ),
+  categoryBillsAndInvoices(
+    alt: 'Faturas e boletos',
+    source: 'assets/images/categories/bills_and_invoices.webp',
+  ),
   categoryOthers(alt: 'Outros', source: 'assets/images/categories/others.webp'),
 }

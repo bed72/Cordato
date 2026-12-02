@@ -29,7 +29,7 @@ O core reforça integridade com CHECK SQL contendo os mesmos valores textuais,
 sem importar Expense ou duplicar o enum. O teste arquitetural
 `test/architecture/expense_category_schema_test.dart` compara as listas e testa
 inserção de todas as categorias. Categoria desconhecida, vazia ou nula é rejeitada
-pelo SQLite; novas categorias exigem atualização do enum, CHECK e migração.
+pelo SQLite; novas categorias exigem atualização do enum e do CHECK.
 
 A conexão padrão é lazy, em Application Support/cordato.sqlite, com execução em
 isolate pelo NativeDatabase. Foreign keys são habilitadas antes do uso em toda
@@ -49,12 +49,10 @@ exceções das features. Preserve causa/stack inesperadas, sem retry ou reset.
 A função não recebe banco nem inicia transações. Mantenha validações prévias e
 publicação nativa fora do callback; consultas, mapeamento e transações existentes
 permanecem sob responsabilidade dos repositories.
-Sem usuários, o schema não publicado foi consolidado na versão 1 por decisão
-do usuário, com autoincrement, default de data local e CHECK de categorias.
-Não há migrações de versões SQLite experimentais anteriores nem seus testes/fixtures.
-Arquivos experimentais incompatíveis, inclusive versões 2/3 ou versões 1 com
-outras definições, precisam ser recriados manualmente; o app não os apaga,
-não faz downgrade nem reset automático.
+Como ainda não há usuários, `bills_and_invoices` faz parte do schema inicial
+consolidado na versão 1. Bancos de desenvolvimento criados com um schema
+incompatível, inclusive versões anteriores da v1, precisam ser recriados
+manualmente. O app não os apaga, não faz downgrade nem reset automático.
 Novas versões do schema exigem migrações explícitas e testes; não faça reset
 destrutivo como fallback. Regenere com `dart run build_runner build` e versione
 `database_client.g.dart`. Comentários emitidos pelo gerador não são código manual.

@@ -76,7 +76,7 @@ Widget previewEmptyFilteredExpensesScreen() =>
   brightness: Brightness.dark,
 )
 Widget previewNarrowFiltersExpensesScreen() =>
-    _screenPreview(category: 'gifts_and_donations');
+    _screenPreview(category: 'pets');
 
 @CordatoPreview(
   group: 'Expense / Listagem',
@@ -94,7 +94,7 @@ Widget previewLargeTextFiltersExpensesScreen() => Builder(
   builder: (context) => MediaQuery(
     data: MediaQuery.of(context)
         .copyWith(textScaler: const TextScaler.linear(2)),
-    child: _screenPreview(category: 'gifts_and_donations'),
+    child: _screenPreview(category: 'pets'),
   ),
 );
 
@@ -261,10 +261,10 @@ Widget _screenPreview({
                     ),
                   ExpenseEntity(
                     id: 201,
-                    category: .giftsAndDonations,
+                     category: .pets,
                     cents: .create(cents: 5000),
                     occurredOn: DateTime(2026, 9, 15),
-                    description: 'Doação de setembro',
+                     description: 'Ração de setembro',
                   ),
                   ExpenseEntity(
                     id: 202,

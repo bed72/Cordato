@@ -13,8 +13,7 @@ migrados, com testes reais e composição global sobre o mesmo banco.
 O `coreModule` registra o client como singleton lazy. Não há dependência de Localstore
 no app ou suporte de testes.
 Não há importação de dados de Localstore/ToStore ou migração de bancos SQLite
-experimentais anteriores. Sem usuários, o schema não publicado foi consolidado
-na versão 1 por decisão do usuário.
+experimentais anteriores à consolidação do schema na versão 1.
 
 ### Fundação Drift
 
@@ -68,7 +67,7 @@ O índice `expenses_profile_date` cobre perfil/data/ID. Categorias permitidas
 continuam sendo regra do domínio de Expense. O CHECK SQL da coluna category
 reforça a integridade com os mesmos textos, sem import de Expense ou outro enum
 no core. O teste arquitetural compara os valores do CHECK real ao CategoryEnum
-e insere todas as opções. Novas categorias exigem enum, CHECK e migração alinhados.
+e insere todas as opções. Novas categorias exigem enum e CHECK alinhados.
 IDs são atribuídos pelo SQLite, sem geração na aplicação. AUTOINCREMENT impede
 reutilização de IDs de registros confirmados e depois excluídos no mesmo banco,
 inclusive após cascade; não reinicie sqlite_sequence. Datas omitidas usam o dia
@@ -81,15 +80,11 @@ codifica os limites mensais antes de acessar banco/widget.
 `CategoryEnum.fromValue` centraliza o parsing estrito de categorias por texto
 em Expense e Metrics, sem normalização ou fallback para `other`.
 
-Sem usuários, a definição atual foi consolidada na versão 1, incluindo IDs
-inteiros autoincrementais, default de data local e CHECK de categorias.
-MigrationStrategy mantém somente criação e habilitação de foreign keys, sem
-onUpgrade, reconstrução de tabelas ou manipulação de sqlite_sequence.
-Testes/fixtures exclusivos das migrações experimentais foram removidos.
-Arquivos experimentais incompatíveis, inclusive versões 2/3 ou versões 1 com
-outras definições, precisam ser recriados manualmente. O app não os apaga,
-não faz downgrade nem reset automático. Evoluções publicadas continuam exigindo
-migrações explícitas e testadas.
+Como ainda não há usuários, o CHECK inicial do schema v1 já inclui
+`bills_and_invoices`. `MigrationStrategy` cria o schema e habilita foreign keys
+na abertura. Bancos de desenvolvimento com definições anteriores incompatíveis
+precisam ser recriados manualmente. O app não apaga arquivos, não faz downgrade
+nem reset automático.
 
 O contrato de produto aprovado é ter um perfil ativo antes de operar, inicialmente
 com ID novo, nome `Cordato` e seed aleatória. Edições preservam o ID. Apagar os
@@ -599,8 +594,8 @@ do evento sem argumentos e do feedback por listener; não calcula coordenadas.
 A origem fixa do iPad pertence somente ao ShareClient.
 
 As cores de categorias são definidas por ExpenseCategoryExtension a partir do
-ColorScheme. Animais de estimação, Investimentos e Presentes e doações usam
-onTertiaryContainer, não a cor de fundo tertiary. Testes puros verificam contraste
+ColorScheme. Animais de estimação e Investimentos usam `onTertiaryContainer`;
+Faturas e boletos usa `onSecondaryContainer`. Testes puros verificam contraste
 mínimo de 3:1 com o fundo translúcido do ícone nos temas claro e escuro.
 
 Pix é apoio voluntário por QR Code estático/copiar código. Não há processamento,
@@ -616,7 +611,6 @@ CSV não é criptografado e não representa backup restaurável.
 UI usa `material_ui`, componentes e tokens do core. Ícones passam pelo IconWidget;
 botões reutilizam bounce compartilhado.
 ImageWidget recebe somente assets locais, sem estratégia de rede ou loading remoto.
-Presentes e doações preserva sua categoria e usa a imagem existente de Outros.
 Recuos externos são 16 pixels além das
 áreas seguras e teclado. Cabeçalhos recolhíveis de Expense/Information usam
 slivers e respeitam movimento reduzido. Preserve rolagem, fonte ampliada,

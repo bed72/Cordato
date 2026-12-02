@@ -20,11 +20,11 @@ void main() {
       'transport': 'Transporte',
       'education': 'Educação',
       'financing': 'Crédito',
+      'bills_and_invoices': 'Faturas e boletos',
       'investments': 'Investimentos',
       'subscriptions': 'Assinaturas',
       'pets': 'Pets',
       'personal_care': 'Cuidados',
-      'gifts_and_donations': 'Presentes',
       'other': 'Outros',
     };
 
@@ -40,7 +40,7 @@ void main() {
         expect(
           category.asset.source,
           'assets/images/categories/${switch (entry.key) {
-            'other' || 'gifts_and_donations' => 'others',
+            'other' => 'others',
             _ => entry.key,
           }}.webp',
         );
@@ -48,7 +48,6 @@ void main() {
           'financing' => 'Financiamentos',
           'pets' => 'Animais de estimação',
           'personal_care' => 'Cuidados pessoais',
-          'gifts_and_donations' => 'Outros',
           _ => entry.value,
         });
       });
@@ -78,12 +77,12 @@ void main() {
       'personal_care': Icons.auto_awesome_outlined,
       'services': Icons.build_outlined,
       'financing': Icons.payments_outlined,
+      'bills_and_invoices': Icons.credit_card_outlined,
       'taxes': Icons.task_outlined,
       'shopping': Icons.shopping_cart_outlined,
       'subscriptions': Icons.refresh,
       'investments': Icons.trending_up,
       'transport': Icons.local_shipping_outlined,
-      'gifts_and_donations': Icons.volunteer_activism_outlined,
       'other': Icons.receipt_long_outlined,
     };
     for (final entry in icons.entries) {

@@ -46,8 +46,9 @@ SuggestionsDao em infrastructure. Sugestões filtram correspondências literais
 Unicode, limitam às 30 mais recentes e deduplicam depois por janela. CategoryEnum
 fica em `expense/domain/enums/category_enum.dart`.
 
-Schema atual 1 consolidado: IDs AUTOINCREMENT, CHECK de categorias e default civil
-local `date('now', 'localtime')` ao omitir a data. Não há migração de versões
+Schema atual 1 consolidado: IDs AUTOINCREMENT, CHECK de categorias que inclui
+Faturas e boletos e default civil local `date('now', 'localtime')` ao omitir
+a data. Não há migração de versões
 experimentais anteriores, Localstore/ToStore ou restauração do fork privado,
 retirado das dependências. Bancos experimentais incompatíveis precisam ser
 recriados manualmente; o app não apaga arquivos nem faz reset automático.

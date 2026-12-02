@@ -11,7 +11,7 @@ void main() {
     const categories = [
       CategoryEnum.pets,
       CategoryEnum.investments,
-      CategoryEnum.giftsAndDonations,
+      CategoryEnum.billsAndInvoices,
     ];
 
     for (final scheme in schemes) {
@@ -51,11 +51,11 @@ void main() {
       .education: 'Educação',
       .transport: 'Transporte',
       .financing: 'Financiamentos',
+      .billsAndInvoices: 'Faturas e boletos',
       .subscriptions: 'Assinaturas',
       .pets: 'Animais de estimação',
       .investments: 'Investimentos',
       .personalCare: 'Cuidados pessoais',
-      .giftsAndDonations: 'Presentes e doações',
       .other: 'Outros',
     };
 
@@ -79,12 +79,12 @@ void main() {
       CategoryEnum.personalCare: Icons.auto_awesome_outlined,
       CategoryEnum.services: Icons.build_outlined,
       CategoryEnum.financing: Icons.payments_outlined,
+      CategoryEnum.billsAndInvoices: Icons.credit_card_outlined,
       CategoryEnum.taxes: Icons.task_outlined,
       CategoryEnum.shopping: Icons.shopping_cart_outlined,
       CategoryEnum.subscriptions: Icons.refresh,
       CategoryEnum.investments: Icons.trending_up,
       CategoryEnum.transport: Icons.local_shipping_outlined,
-      CategoryEnum.giftsAndDonations: Icons.volunteer_activism_outlined,
       CategoryEnum.other: Icons.receipt_long_outlined,
     };
 
@@ -124,12 +124,12 @@ void main() {
           'Compras',
           'Cuidados pessoais',
           'Educação',
+          'Faturas e boletos',
           'Financiamentos',
           'Impostos',
           'Investimentos',
           'Lazer',
           'Moradia',
-          'Presentes e doações',
           'Saúde',
           'Seguros',
           'Serviços',

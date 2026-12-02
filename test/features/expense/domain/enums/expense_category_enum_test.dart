@@ -21,7 +21,7 @@ void main() {
       'investments',
       'personal_care',
       'subscriptions',
-      'gifts_and_donations',
+      'bills_and_invoices',
       'other',
     ]);
   });

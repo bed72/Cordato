@@ -15,7 +15,7 @@ enum CategoryEnum(final String value) {
   investments('investments'),
   personalCare('personal_care'),
   subscriptions('subscriptions'),
-  giftsAndDonations('gifts_and_donations'),
+  billsAndInvoices('bills_and_invoices'),
   other('other');
 
   static CategoryEnum fromValue(String value) =>

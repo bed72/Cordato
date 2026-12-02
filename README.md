@@ -20,13 +20,11 @@ Os arquivos de dados legados não são lidos nem apagados por esta fundação.
 Nas duas tabelas, o ID é inteiro `AUTOINCREMENT`, gerado pelo SQLite;
 `expenses.profile_id` também é inteiro. IDs confirmados não são reutilizados após
 exclusões no mesmo banco. A seed continua aleatória.
-Sem usuários, o schema não publicado foi consolidado na versão 1, sem migrações
-de versões SQLite experimentais anteriores. Inclui default de data civil local
-`date('now', 'localtime')` e CHECK de categorias alinhado ao CategoryEnum por
-teste arquitetural. Datas explícitas continuam prevalecendo.
-Arquivos experimentais incompatíveis, inclusive versões 2/3 ou versões 1 com
-outras definições, precisam ser recriados manualmente. O app não apaga arquivos,
-não faz downgrade nem reset automático.
+O schema inicial inclui **Faturas e boletos** no catálogo. O banco usa default de data civil local
+`date('now', 'localtime')` e reforça o catálogo com CHECK alinhado ao
+`CategoryEnum` por teste arquitetural. Datas explícitas continuam prevalecendo.
+Bancos de desenvolvimento com schema anterior incompatível precisam ser
+recriados manualmente. O app não faz downgrade nem reset automático.
 
 Metrics e a composição global agora consultam o mesmo SQLite de User/Expense.
 O app e o suporte de testes não importam mais Localstore. Metrics não exige

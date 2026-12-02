@@ -24,7 +24,7 @@ class ExpensesTable extends Table {
           "category IN ('food', 'pets', 'taxes', 'health', 'travel', "
           "'housing', 'leisure', 'shopping', 'services', 'transport', "
           "'education', 'financing', 'insurance', 'investments', "
-          "'personal_care', 'subscriptions', 'gifts_and_donations', 'other')",
+           "'personal_care', 'subscriptions', 'bills_and_invoices', 'other')",
         ),
       )();
   TextColumn get occurredOn => text()
