@@ -235,6 +235,7 @@ final class const _TextFieldInputWidget({
           constraints: const .tightFor(height: 56.0),
           errorBorder: _outlinedBorder(context, context.colors.error),
           border: _outlinedBorder(context, context.colors.onSurfaceVariant),
+          contentPadding: const .symmetric(horizontal: 8.0, vertical: 20.0),
           focusedErrorBorder: _outlinedBorder(context, context.colors.error),
           focusedBorder: _outlinedBorder(
             context,
@@ -242,7 +243,6 @@ final class const _TextFieldInputWidget({
                 ? context.colors.error
                 : context.colors.primary,
           ),
-          contentPadding: const .symmetric(horizontal: 8.0, vertical: 20.0),
           hintStyle: context.typography.bodyMedium?.copyWith(
             height: 1.0,
             color: color.withValues(alpha: .82),
