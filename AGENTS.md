@@ -248,8 +248,16 @@ Essas invariantes futuras não comprovam funcionalidades implementadas.
   Parâmetros só de inicialização não induzem campos. Avalie semanticamente
   construtores com lifecycle/múltiplos caminhos generativos.
 - Não introduza primary constructor vazio em interfaces, mixins, States ou mocks.
-- Widgets novos são públicos, final, sufixo Widget, arquivo próprio, parâmetros
-  nomeados, required e super.key; const quando possível.
+- Widgets novos são `final`, com sufixo `Widget`, parâmetros nomeados (`required`
+  para entradas obrigatórias) e `const` quando possível. Componentes
+  compartilhados são públicos, em arquivo próprio, com `super.key`;
+  componentes de uso exclusivo de um arquivo são classes privadas no mesmo
+  arquivo.
+- Métodos auxiliares que montam trechos da interface dão lugar a widgets.
+  Se o método só instancia um widget existente, use o construtor diretamente.
+  `build`, builders exigidos por APIs, handlers e formatadores continuam
+  funções. Use `StatelessWidget` por padrão e `StatefulWidget` quando o
+  componente possuir estado local ou um recurso com lifecycle próprio.
 - Imports da aplicação usam `package:cordato/`, não relativos de lib.
 - UI Material usa `package:material_ui/material_ui.dart`, não flutter/material.
   Imports Flutter especializados são permitidos para símbolos não exportados.

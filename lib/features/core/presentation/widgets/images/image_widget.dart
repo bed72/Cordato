@@ -1,4 +1,3 @@
-import 'package:cordato/features/core/presentation/widgets/images/strategy/asset_image_strategy.dart';
 import 'package:material_ui/material_ui.dart';
 
 class const ImageWidget({
@@ -12,15 +11,24 @@ class const ImageWidget({
   final String? fallback,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) {
-    return const AssetImageStrategy().build(
-      source: source,
-      semanticLabel: alt,
-      color: color,
-      width: width,
-      height: height,
-      fallback: fallback,
-      fit: fit ?? .cover,
-    );
-  }
+  Widget build(BuildContext context) => Image.asset(
+    source,
+    fit: fit ?? .cover,
+    color: color,
+    width: width,
+    height: height,
+    isAntiAlias: true,
+    alignment: .center,
+    filterQuality: .high,
+    semanticLabel: alt ?? 'Local imagem',
+    errorBuilder: (_, _, _) => switch (fallback) {
+      null => SizedBox(width: width, height: height),
+      final fallback => Image.asset(
+        fallback,
+        fit: fit ?? .cover,
+        width: width,
+        height: height,
+      ),
+    },
+  );
 }

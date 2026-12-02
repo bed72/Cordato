@@ -3,20 +3,19 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart' show ModularNavigationX;
 
 import 'package:cordato/features/core/presentation/enums/route_enum.dart';
-import 'package:cordato/features/dashboard/presentation/screens/bloc/dashboard_bloc.dart';
-import 'package:cordato/features/dashboard/presentation/screens/bloc/dashboard_event.dart';
-
-import 'package:cordato/features/core/presentation/extensions/context_extension.dart';
-import 'package:cordato/features/core/presentation/widgets/buttons/text_button_widget.dart';
 import 'package:cordato/features/core/presentation/formatters/date_formatter.dart';
 import 'package:cordato/features/core/presentation/formatters/money_formatter.dart';
+import 'package:cordato/features/core/presentation/extensions/context_extension.dart';
+import 'package:cordato/features/core/presentation/widgets/buttons/text_button_widget.dart';
 
-import 'package:cordato/features/expense/presentation/screens/expenses/widgets/expense_item_widget.dart';
+import 'package:cordato/features/dashboard/presentation/screens/bloc/dashboard_bloc.dart';
+import 'package:cordato/features/dashboard/presentation/screens/bloc/dashboard_event.dart';
+import 'package:cordato/features/dashboard/presentation/widgets/expenses/expenses_empty_widget.dart';
 
 import 'package:cordato/features/expense/domain/entities/expense_entity.dart';
 import 'package:cordato/features/expense/domain/entities/expense_page_entity.dart';
 
-import 'package:cordato/features/dashboard/presentation/widgets/expenses/expenses_empty_widget.dart';
+import 'package:cordato/features/expense/presentation/screens/expenses/widgets/expense_item_widget.dart';
 import 'package:cordato/features/expense/presentation/screens/expenses/widgets/expenses_skeleton_widget.dart';
 
 final class const ExpensesSectionWidget({
@@ -28,23 +27,50 @@ final class const ExpensesSectionWidget({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    final value = page;
-    return value == null
-        ? _buildSection(context: context, child: _buildLoading())
-        : value.items.isEmpty
-        ? _buildSection(context: context, child: const ExpensesEmptyWidget())
-        : _buildSection(
-            context: context,
-            hasItems: true,
-            child: _buildItems(value.items),
-          );
+    final items = page?.items;
+
+    return _RecentExpensesContentWidget(
+      onOpenExpenses: items == null || items.isEmpty
+          ? null
+          : () => _openExpenses(context),
+      child: switch (items) {
+        null => ExpensesSkeletonWidget(count: limit),
+        [] => const ExpensesEmptyWidget(),
+        final expenses => _RecentExpenseItemsWidget(
+          expenses: expenses,
+          limit: limit,
+          dateFormatter: dateFormatter,
+          moneyFormatter: moneyFormatter,
+        ),
+      },
+    );
   }
 
-  Column _buildSection({
-    required BuildContext context,
-    required Widget child,
-    bool hasItems = false,
-  }) => Column(
+  Future<void> _openExpenses(BuildContext context) async {
+    if (ModalRoute.of(context)?.isCurrent == false) return;
+    final bloc = context.read<DashboardBloc>();
+    final month = bloc.state.selectedMonth;
+    await context.pushNamed(
+      RouteEnum.expenses.path,
+      arguments: (
+        from: DateTime(month.year, month.month),
+        to: DateTime(month.year, month.month + 1, 0),
+      ),
+    );
+    if (context.mounted &&
+        !bloc.isClosed &&
+        identical(context.read<DashboardBloc>(), bloc)) {
+      bloc.add(DashboardExpensesChanged());
+    }
+  }
+}
+
+final class const _RecentExpensesContentWidget({
+  required final VoidCallback? onOpenExpenses,
+  required final Widget child,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Column(
     spacing: 8.0,
     mainAxisSize: .min,
     crossAxisAlignment: .start,
@@ -66,40 +92,24 @@ final class const ExpensesSectionWidget({
                 ),
               ),
             ),
-            if (hasItems)
-              TextButtonWidget(
-                label: 'Ver tudo',
-                onTap: () => _openExpenses(context),
-              ),
+            if (onOpenExpenses case final onTap?)
+              TextButtonWidget(label: 'Ver tudo', onTap: onTap),
           ],
         ),
       ),
       child,
     ],
   );
+}
 
-  ExpensesSkeletonWidget _buildLoading() =>
-      ExpensesSkeletonWidget(count: limit);
-
-  Future<void> _openExpenses(BuildContext context) async {
-    if (ModalRoute.of(context)?.isCurrent == false) return;
-    final bloc = context.read<DashboardBloc>();
-    final month = bloc.state.selectedMonth;
-    await context.pushNamed(
-      RouteEnum.expenses.path,
-      arguments: (
-        from: DateTime(month.year, month.month),
-        to: DateTime(month.year, month.month + 1, 0),
-      ),
-    );
-    if (context.mounted &&
-        !bloc.isClosed &&
-        identical(context.read<DashboardBloc>(), bloc)) {
-      bloc.add(DashboardExpensesChanged());
-    }
-  }
-
-  Column _buildItems(List<ExpenseEntity> expenses) => Column(
+final class const _RecentExpenseItemsWidget({
+  required final List<ExpenseEntity> expenses,
+  required final int limit,
+  required final IDateFormatter dateFormatter,
+  required final IMoneyFormatter moneyFormatter,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Column(
     mainAxisSize: .min,
     children: [
       for (final expense in expenses.take(limit))

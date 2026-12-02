@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'package:cordato/features/expense/presentation/screens/expense/widgets/calculator/cents_calculator_key_widget.dart';
 
+const _keySpacing = 4.0;
+
 final class const CentsCalculatorKeyboardWidget({
   super.key,
   required final VoidCallback onClear,
@@ -13,7 +15,6 @@ final class const CentsCalculatorKeyboardWidget({
   required final VoidCallback onDecimalSeparator,
 }) extends StatelessWidget {
   static const _keyCount = 4.0;
-  static const _keySpacing = 4.0;
 
   @override
   Widget build(BuildContext context) {
@@ -39,9 +40,18 @@ final class const CentsCalculatorKeyboardWidget({
                 child: Column(
                   spacing: _keySpacing,
                   children: [
-                    _buildDigitRow(const ['7', '8', '9']),
-                    _buildDigitRow(const ['4', '5', '6']),
-                    _buildDigitRow(const ['1', '2', '3']),
+                    _DigitRowWidget(
+                      digits: const ['7', '8', '9'],
+                      onDigit: onDigit,
+                    ),
+                    _DigitRowWidget(
+                      digits: const ['4', '5', '6'],
+                      onDigit: onDigit,
+                    ),
+                    _DigitRowWidget(
+                      digits: const ['1', '2', '3'],
+                      onDigit: onDigit,
+                    ),
                     Expanded(
                       child: Row(
                         spacing: _keySpacing,
@@ -100,8 +110,14 @@ final class const CentsCalculatorKeyboardWidget({
       },
     );
   }
+}
 
-  Widget _buildDigitRow(List<String> digits) => Expanded(
+final class const _DigitRowWidget({
+  required final List<String> digits,
+  required final ValueChanged<String> onDigit,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Expanded(
     child: Row(
       spacing: _keySpacing,
       children: [

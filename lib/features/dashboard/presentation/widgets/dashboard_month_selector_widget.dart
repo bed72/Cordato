@@ -1,9 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
+import 'package:cordato/features/core/presentation/formatters/date_formatter.dart';
 import 'package:cordato/features/core/presentation/extensions/context_extension.dart';
 import 'package:cordato/features/core/presentation/widgets/buttons/icon_button_widget.dart';
-import 'package:cordato/features/core/presentation/formatters/date_formatter.dart';
 
 final class const DashboardMonthSelectorWidget({
   super.key,
@@ -55,15 +55,13 @@ final class const DashboardMonthSelectorWidget({
               ),
             )
           else if (showNavigation) ...[
-            _buildMonthButton(
-              context: context,
+            _MonthButtonWidget(
               label: 'Mês anterior',
               icon: Icons.chevron_left,
               onPress: onPreviousMonth,
             ),
             const SizedBox(width: 8.0),
-            _buildMonthButton(
-              context: context,
+            _MonthButtonWidget(
               label: 'Próximo mês',
               icon: Icons.chevron_right,
               onPress: onNextMonth,
@@ -73,18 +71,20 @@ final class const DashboardMonthSelectorWidget({
       ),
     );
   }
+}
 
-  Tooltip _buildMonthButton({
-    required BuildContext context,
-    required String label,
-    required IconData icon,
-    required VoidCallback? onPress,
-  }) => Tooltip(
+final class const _MonthButtonWidget({
+  required final String label,
+  required final IconData icon,
+  required final VoidCallback? onPress,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Tooltip(
     message: label,
     excludeFromSemantics: true,
     child: Semantics(
-      container: true,
       label: label,
+      container: true,
       enabled: onPress != null,
       child: IconButtonWidget(
         icon: icon,

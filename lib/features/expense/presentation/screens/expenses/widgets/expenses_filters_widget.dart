@@ -21,15 +21,13 @@ final class const ExpensesFiltersWidget({
         spacing: 8.0,
         children: [
           if (categoryLabel case final label?)
-            _buildChip(
-              context,
+            _ExpenseFilterChipWidget(
               label: label,
               onDeleted: onRemoveCategory,
               removalLabel: 'Remover filtro de categoria: $label',
             ),
           if (periodLabel case final label?)
-            _buildChip(
-              context,
+            _ExpenseFilterChipWidget(
               label: label,
               onDeleted: onRemovePeriod,
               removalLabel: 'Remover filtro de período: $label',
@@ -38,13 +36,15 @@ final class const ExpensesFiltersWidget({
       ),
     );
   }
+}
 
-  Widget _buildChip(
-    BuildContext context, {
-    required String label,
-    required String removalLabel,
-    required VoidCallback? onDeleted,
-  }) {
+final class const _ExpenseFilterChipWidget({
+  required final String label,
+  required final String removalLabel,
+  required final VoidCallback? onDeleted,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
     final foreground = onDeleted == null
         ? context.colors.onSurfaceVariant
         : context.colors.primary;

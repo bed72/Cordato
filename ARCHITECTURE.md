@@ -503,6 +503,20 @@ nunca build. Lifecycle substancial fica em mixin específico da screen.
 - Para estados de página novos ou explicitamente migrados, prefira `provide`
   com a extension `BlocScopedExtension`; migre todos os consumidores juntos.
 
+### Composição de widgets
+
+A apresentação compõe trechos visuais com classes de widget. Componentes locais
+são privados no mesmo arquivo; componentes compartilhados ficam em arquivos
+próprios. Quando um auxiliar só encaminha argumentos para um widget existente,
+a composição usa seu construtor diretamente. `build` e callbacks de builders
+continuam sendo pontos de composição.
+
+Um widget usa `StatelessWidget` quando depende de entradas e do contexto, mesmo
+quando dispara ações. `StatefulWidget` é usado quando há estado local ou um
+recurso com lifecycle próprio. A extração preserva os donos dos Blocs,
+controllers e nós de foco, além das chaves e do escopo de contexto necessários
+ao comportamento da tela.
+
 ## Entrada, navegação e rotas
 
 `main` inicia em `/dashboard`. `/` é fallback visual com política pura apontando

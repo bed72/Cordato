@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cordato/features/core/presentation/extensions/context_extension.dart';
 import 'package:cordato/features/core/presentation/formatters/money_formatter.dart';
+import 'package:cordato/features/core/presentation/extensions/context_extension.dart';
 import 'package:cordato/features/dashboard/presentation/widgets/metrics/animated_expense_total_widget.dart';
 import 'package:cordato/features/dashboard/presentation/widgets/metrics/mixins/metrics_section_state_mixin.dart';
 
@@ -24,6 +24,7 @@ final class _MetricsSectionWidgetState extends State<MetricsSectionWidget>
   @override
   Widget build(BuildContext context) {
     final metrics = widget.metrics;
+    final pages = metrics?.categories?.cardPages ?? [];
 
     return Padding(
       padding: const .only(top: 8.0, bottom: 20.0),
@@ -36,44 +37,39 @@ final class _MetricsSectionWidgetState extends State<MetricsSectionWidget>
             child: AnimatedExpenseTotalWidget(
               key: ObjectKey(metrics),
               isLoading: metrics == null,
-              formatter: widget.moneyFormatter,
               cents: displayedTotalCents,
+              formatter: widget.moneyFormatter,
             ),
           ),
-          _buildDistribution(metrics: metrics),
+          switch ((metrics?.total, pages)) {
+            (null, _) => const Padding(
+              padding: .symmetric(horizontal: 16.0),
+              child: ExpenseMetricsSkeletonWidget(showTotal: false),
+            ),
+            (0, _) => const _MetricsMessageWidget(
+              message: 'Nenhuma despesa registrada neste período.',
+            ),
+            (_, []) => const _MetricsMessageWidget(
+              message: 'A distribuição por categoria não está disponível.',
+            ),
+            (_, final pages) => ExpenseMetricsCarouselWidget(
+              key: ObjectKey(metrics),
+              pages: pages,
+              moneyFormatter: widget.moneyFormatter,
+              period: metricsPeriod,
+              onExpensesChanged: expensesChangedCallback(),
+            ),
+          },
         ],
       ),
     );
   }
+}
 
-  Widget _buildDistribution({required ExpenseMetricsEntity? metrics}) {
-    if (metrics == null) {
-      return const Padding(
-        padding: .symmetric(horizontal: 16.0),
-        child: ExpenseMetricsSkeletonWidget(showTotal: false),
-      );
-    }
-
-    final pages = metrics.categories?.cardPages ?? [];
-
-    return switch ((metrics.total, pages)) {
-      (0, _) => _buildMessage(
-        message: 'Nenhuma despesa registrada neste período.',
-      ),
-      (_, []) => _buildMessage(
-        message: 'A distribuição por categoria não está disponível.',
-      ),
-      (_, final pages) => ExpenseMetricsCarouselWidget(
-        key: ObjectKey(metrics),
-        pages: pages,
-        moneyFormatter: widget.moneyFormatter,
-        period: metricsPeriod,
-        onExpensesChanged: expensesChangedCallback(),
-      ),
-    };
-  }
-
-  Padding _buildMessage({required String message}) => Padding(
+final class const _MetricsMessageWidget({required final String message})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Padding(
     padding: const .symmetric(vertical: 12.0, horizontal: 16.0),
     child: Text(
       message,

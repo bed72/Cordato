@@ -16,23 +16,31 @@ final class const UserNameWidget({
 }) extends StatelessWidget with UserNameWidgetMixin {
   @override
   Widget build(BuildContext context) {
-    if (isLoading) return _buildSkeleton(context);
+    if (isLoading) {
+      return UserNameSkeletonWidget(
+        child: _UserNameContentWidget(
+          name: 'Cordato',
+          greeting: greeting(),
+          seed: 'cordato-placeholder',
+        ),
+      );
+    }
 
-    return _buildContent(
-      context,
-      user?.displayName ?? 'Cordato',
+    return _UserNameContentWidget(
+      greeting: greeting(),
+      name: user?.displayName ?? 'Cordato',
       seed: user?.seed ?? 'cordato-placeholder',
     );
   }
+}
 
-  UserNameSkeletonWidget _buildSkeleton(BuildContext context) =>
-      UserNameSkeletonWidget(child: _buildContent(context, 'Cordato'));
-
-  Row _buildContent(
-    BuildContext context,
-    String name, {
-    String seed = 'cordato-placeholder',
-  }) => Row(
+final class const _UserNameContentWidget({
+  required final String name,
+  required final String seed,
+  required final String greeting,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Row(
     spacing: 12.0,
     children: [
       AvatarDashboardWidget(seed: seed),
@@ -42,7 +50,7 @@ final class const UserNameWidget({
           crossAxisAlignment: .start,
           children: [
             Text(
-              greeting(),
+              greeting,
               style: context.typography.bodyMedium?.copyWith(
                 fontWeight: .w600,
                 color: context.colors.onSurfaceVariant,

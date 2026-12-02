@@ -32,9 +32,23 @@ final class const ErrorScreen({
                 child: Column(
                   crossAxisAlignment: .stretch,
                   children: [
-                    Expanded(child: Center(child: _buildMessage(context))),
+                    Expanded(
+                      child: Center(
+                        child: _ErrorMessageWidget(
+                          title: title,
+                          description: description,
+                          image: image,
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: 40.0),
-                    _buildFooter(),
+                    _ErrorActionsWidget(
+                      actionLabel: actionLabel,
+                      onAction: onAction,
+                      isLoading: isLoading,
+                      secondaryActionLabel: secondaryActionLabel,
+                      onSecondaryAction: onSecondaryAction,
+                    ),
                   ],
                 ),
               ),
@@ -44,8 +58,15 @@ final class const ErrorScreen({
       ),
     );
   }
+}
 
-  Column _buildMessage(BuildContext context) => Column(
+final class const _ErrorMessageWidget({
+  required final String title,
+  required final String description,
+  required final AssetEnum image,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Column(
     spacing: 16.0,
     mainAxisSize: .min,
     children: [
@@ -79,8 +100,17 @@ final class const ErrorScreen({
       ),
     ],
   );
+}
 
-  Column _buildFooter() => Column(
+final class const _ErrorActionsWidget({
+  required final String actionLabel,
+  required final VoidCallback? onAction,
+  required final bool isLoading,
+  required final String? secondaryActionLabel,
+  required final VoidCallback? onSecondaryAction,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Column(
     spacing: 12.0,
     crossAxisAlignment: .stretch,
     children: [

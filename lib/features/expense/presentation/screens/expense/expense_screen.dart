@@ -3,9 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart' show ModularNavigationX;
 
 import 'package:cordato/features/core/presentation/screens/error_screen.dart';
-import 'package:cordato/features/core/presentation/formatters/error_message_formatter.dart';
 import 'package:cordato/features/core/presentation/formatters/date_formatter.dart';
 import 'package:cordato/features/core/presentation/formatters/money_formatter.dart';
+import 'package:cordato/features/core/presentation/formatters/error_message_formatter.dart';
 
 import 'package:cordato/features/expense/domain/entities/expense_entity.dart';
 
@@ -53,55 +53,46 @@ final class _ExpenseScreenState extends State<ExpenseScreen>
             onAction: loadExpense,
           );
         }
-        final savedExpense = widget.id == null ? state.expense : null;
+        final id = widget.id;
+        final savedExpense = id == null ? state.expense : null;
+        final isLoading = id != null && state.expense?.id != id;
+        final initialExpense = switch (id) {
+          null => null,
+          final id when isLoading => ExpenseEntity(
+            id: id,
+            category: .other,
+            occurredOn: .now(),
+            cents: .create(cents: 1500),
+            description: 'Descrição do gasto',
+          ),
+          _ => state.expense,
+        };
+        final form = ExpenseFormWidget(
+          key: ValueKey((bloc, id, !isLoading)),
+          id: id,
+          expenseBloc: bloc,
+          enabled: !isLoading,
+          validator: widget.validator,
+          initialExpense: initialExpense,
+          dateFormatter: widget.dateFormatter,
+          moneyFormatter: widget.moneyFormatter,
+          suggestionsBloc: widget.suggestionsBloc,
+          returnToPrevious: widget.returnToPrevious,
+        );
+
         return PopScope<Object?>(
           canPop: savedExpense == null,
           onPopInvokedWithResult: (didPop, _) {
             if (!didPop) context.pop(savedExpense);
           },
           child: Scaffold(
-            appBar: widget.id != null && state.expense?.id != widget.id
-                ? const ExpenseAppBarWidget()
-                : null,
+            appBar: isLoading ? const ExpenseAppBarWidget() : null,
             body: SafeArea(
-              child: widget.id == null
-                  ? _buildForm()
-                  : state.expense?.id == widget.id
-                  ? _buildForm(initialExpense: state.expense)
-                  : _buildSkeleton(),
+              child: isLoading ? ExpenseSkeletonWidget(child: form) : form,
             ),
           ),
         );
       },
     );
   }
-
-  ExpenseSkeletonWidget _buildSkeleton() => ExpenseSkeletonWidget(
-    child: _buildForm(
-      enabled: false,
-      initialExpense: ExpenseEntity(
-        id: widget.id!,
-        category: .other,
-        occurredOn: .now(),
-        cents: .create(cents: 1500),
-        description: 'Descrição do gasto',
-      ),
-    ),
-  );
-
-  ExpenseFormWidget _buildForm({
-    ExpenseEntity? initialExpense,
-    bool enabled = true,
-  }) => ExpenseFormWidget(
-    key: ValueKey((bloc, widget.id, enabled)),
-    id: widget.id,
-    expenseBloc: bloc,
-    enabled: enabled,
-    validator: widget.validator,
-    initialExpense: initialExpense,
-    dateFormatter: widget.dateFormatter,
-    moneyFormatter: widget.moneyFormatter,
-    suggestionsBloc: widget.suggestionsBloc,
-    returnToPrevious: widget.returnToPrevious,
-  );
 }

@@ -30,13 +30,34 @@ final class _EditScreenState extends State<EditScreen>
     return BlocConsumer<EditBloc, EditState>(
       bloc: bloc,
       listener: (_, state) => handleUpdate(state),
-      builder: (_, state) => _buildContent(state),
+      builder: (_, state) => _EditNameContentWidget(
+        failure: nameFailure,
+        onSubmitted: updateName,
+        isEnabled: state.canSubmit,
+        onNameChanged: onNameChanged,
+        initialName: widget.initialName,
+        isSubmitting: state.isSubmitting,
+        onBackPressed: widget.onBackPressed,
+        onTap: state.canSubmit && canUpdate ? updateName : null,
+      ),
     );
   }
+}
 
-  Scaffold _buildContent(EditState state) {
+final class const _EditNameContentWidget({
+  required final bool isEnabled,
+  required final bool isSubmitting,
+  required final String initialName,
+  required final VoidCallback onSubmitted,
+  required final ValueChanged<String> onNameChanged,
+  required final ValueChanged<BuildContext> onBackPressed,
+  required final String? failure,
+  required final VoidCallback? onTap,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      appBar: EditUserAppBarWidget(onBackPressed: widget.onBackPressed),
+      appBar: EditUserAppBarWidget(onBackPressed: onBackPressed),
       body: SafeArea(
         child: Padding(
           padding: const .fromLTRB(16.0, 0.0, 16.0, 16.0),
@@ -60,14 +81,14 @@ final class _EditScreenState extends State<EditScreen>
                         TextFieldWidget(
                           hint: 'Nome',
                           label: 'Nome',
+                          failure: failure,
+                          enabled: isEnabled,
                           inputAction: .done,
                           keyboardType: .name,
-                          failure: nameFailure,
-                          enabled: state.canSubmit,
                           onChanged: onNameChanged,
+                          initialValue: initialName,
                           textCapitalization: .words,
-                          onSubmitted: (_) => updateName(),
-                          initialValue: widget.initialName,
+                          onSubmitted: (_) => onSubmitted(),
                         ),
                       ],
                     ),
@@ -75,9 +96,9 @@ final class _EditScreenState extends State<EditScreen>
                 ),
               ),
               ElevatedButtonWidget(
+                onTap: onTap,
                 label: 'Atualizar',
-                isLoading: state.isSubmitting,
-                onTap: state.canSubmit && canUpdate ? updateName : null,
+                isLoading: isSubmitting,
               ),
             ],
           ),

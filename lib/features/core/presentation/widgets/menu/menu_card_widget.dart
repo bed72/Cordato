@@ -18,21 +18,15 @@ final class const MenuCardWidget({
         borderRadius: context.radius.cornerRadius100,
         border: .all(color: context.colors.outlineVariant),
       ),
-      child: Column(children: _buildDivider(context)),
+      child: Column(
+        children: [
+          for (final (index, child) in children.indexed) ...[
+            Padding(padding: itemPadding, child: child),
+            if (showDividers && index < children.length - 1)
+              Divider(height: 1.0, color: context.colors.outlineVariant),
+          ],
+        ],
+      ),
     );
-  }
-
-  List<Widget> _buildDivider(BuildContext context) {
-    final widgets = <Widget>[];
-
-    for (int index = 0; index < children.length; index++) {
-      widgets.add(Padding(padding: itemPadding, child: children[index]));
-
-      if (showDividers && index < children.length - 1) {
-        widgets.add(Divider(height: 1.0, color: context.colors.outlineVariant));
-      }
-    }
-
-    return widgets;
   }
 }

@@ -7,30 +7,40 @@ import 'package:cordato/features/core/presentation/extensions/context_extension.
 final class const MenuItemWidget({
   super.key,
   required final String label,
-  final bool? selected,
-  final String? value,
-  final Widget? leading,
-  final Widget? trailing,
-  final String? description,
-  final VoidCallback? onPressed,
   final double height = 56.0,
   final double spacing = 16.0,
   final bool showChevron = true,
   final double disabledOpacity = 1.0,
+  final String? value,
+  final bool? selected,
   final IconData? icon,
+  final Widget? leading,
+  final Widget? trailing,
+  final String? description,
+  final VoidCallback? onPressed,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = Opacity(
       opacity: onPressed == null ? disabledOpacity : 1.0,
-      child: _buildContent(context),
+      child: _MenuItemContentWidget(
+        label: label,
+        value: value,
+        height: height,
+        spacing: spacing,
+        leading: leading,
+        trailing: trailing,
+        description: description,
+        showChevron: showChevron,
+        icon: icon,
+      ),
     );
 
     return Semantics(
       label: description == null ? label : '$label, $description',
       value: value,
-      selected: selected,
       button: true,
+      selected: selected,
       enabled: onPressed != null,
       child: ExcludeSemantics(
         child: onPressed == null
@@ -39,16 +49,45 @@ final class const MenuItemWidget({
       ),
     );
   }
+}
 
-  Widget _buildContent(BuildContext context) {
+final class const _MenuItemContentWidget({
+  required final String label,
+  required final double height,
+  required final double spacing,
+  required final bool showChevron,
+  required final String? value,
+  required final IconData? icon,
+  required final Widget? leading,
+  required final Widget? trailing,
+  required final String? description,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
     final content = Row(
       spacing: spacing,
       children: [
-        ?_buildLeading(context),
-        _buildLabel(context),
-        ?_buildValue(context),
+        if (leading case final leading?)
+          leading
+        else if (icon case final icon?)
+          IconWidget(
+            icon: icon,
+            size: 24.0,
+            color: context.colors.onSurfaceVariant,
+          ),
+        _MenuItemLabelWidget(
+          label: label,
+          description: description,
+          expand: value == null,
+        ),
+        if (value case final value?) _MenuItemValueWidget(value: value),
         ?trailing,
-        ?_buildChevron(context),
+        if (showChevron)
+          IconWidget(
+            size: 24.0,
+            icon: Icons.chevron_right,
+            color: context.colors.onSurfaceVariant,
+          ),
       ],
     );
     return description == null
@@ -58,19 +97,15 @@ final class const MenuItemWidget({
             child: content,
           );
   }
+}
 
-  Widget? _buildLeading(BuildContext context) {
-    if (leading != null) return leading;
-    if (icon == null) return null;
-
-    return IconWidget(
-      icon: icon!,
-      size: 24.0,
-      color: context.colors.onSurfaceVariant,
-    );
-  }
-
-  Widget _buildLabel(BuildContext context) {
+final class const _MenuItemLabelWidget({
+  required final bool expand,
+  required final String label,
+  required final String? description,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
     final text = Text(
       label,
       maxLines: 1,
@@ -98,32 +133,22 @@ final class const MenuItemWidget({
               ),
             ],
           );
-    return value == null ? Expanded(child: content) : content;
+    return expand ? Expanded(child: content) : content;
   }
+}
 
-  Expanded? _buildValue(BuildContext context) {
-    if (value == null) return null;
-
-    return Expanded(
-      child: Text(
-        value!,
-        maxLines: 1,
-        textAlign: .end,
-        overflow: .ellipsis,
-        style: context.typography.bodyMedium?.copyWith(
-          color: context.colors.onSurfaceVariant,
-        ),
+final class const _MenuItemValueWidget({required final String value})
+    extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: Text(
+      value,
+      maxLines: 1,
+      textAlign: .end,
+      overflow: .ellipsis,
+      style: context.typography.bodyMedium?.copyWith(
+        color: context.colors.onSurfaceVariant,
       ),
-    );
-  }
-
-  IconWidget? _buildChevron(BuildContext context) {
-    if (!showChevron) return null;
-
-    return IconWidget(
-      size: 24.0,
-      icon: Icons.chevron_right,
-      color: context.colors.onSurfaceVariant,
-    );
-  }
+    ),
+  );
 }

@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import 'package:cordato/features/core/presentation/widgets/header_widget.dart';
 import 'package:cordato/features/core/presentation/screens/error_screen.dart';
+import 'package:cordato/features/core/presentation/widgets/header_widget.dart';
 import 'package:cordato/features/core/presentation/widgets/menu/menu_card_widget.dart';
 import 'package:cordato/features/core/presentation/widgets/menu/menu_item_widget.dart';
 
@@ -45,6 +45,17 @@ final class _UserScreenState extends State<UserScreen>
             appBar: SettingsAppBarWidget(onBackPressed: widget.onBackPressed),
           );
         }
+        final user = state.user;
+        final profile =
+            user ??
+            const UserEntity(id: 0, name: 'Nome do usuário', seed: 'Cordato');
+        final content = _UserProfileContentWidget(
+          displayName: profile.displayName,
+          seed: avatarSeed(profile),
+          onAvatarPressed: state.canEdit ? () => generateAvatar(profile) : null,
+          onNamePressed: state.canEdit ? () => editName(profile) : null,
+        );
+
         return Scaffold(
           appBar: SettingsAppBarWidget(onBackPressed: widget.onBackPressed),
           body: SafeArea(
@@ -60,20 +71,11 @@ final class _UserScreenState extends State<UserScreen>
                   ),
                   const SizedBox(height: 8.0),
                   Expanded(
-                    child: state.user != null
-                        ? _buildUser(state.user!, state)
+                    child: user != null
+                        ? content
                         : ExcludeSemantics(
                             child: IgnorePointer(
-                              child: UserSkeletonWidget(
-                                child: _buildUser(
-                                  const UserEntity(
-                                    id: 0,
-                                    name: 'Nome do usuário',
-                                    seed: 'Cordato',
-                                  ),
-                                  state,
-                                ),
-                              ),
+                              child: UserSkeletonWidget(child: content),
                             ),
                           ),
                   ),
@@ -86,35 +88,40 @@ final class _UserScreenState extends State<UserScreen>
       },
     );
   }
+}
 
-  SingleChildScrollView _buildUser(UserEntity currentUser, UserState state) =>
-      SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: .stretch,
+final class const _UserProfileContentWidget({
+  required final String displayName,
+  required final String seed,
+  required final VoidCallback? onAvatarPressed,
+  required final VoidCallback? onNamePressed,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: Column(
+      crossAxisAlignment: .stretch,
+      children: [
+        Center(
+          child: UserAvatarWidget(
+            name: displayName,
+            seed: seed,
+            onPressed: onAvatarPressed,
+          ),
+        ),
+        const SizedBox(height: 16.0),
+        MenuCardWidget(
           children: [
-            Center(
-              child: UserAvatarWidget(
-                name: currentUser.displayName,
-                seed: avatarSeed(currentUser),
-                onPressed: state.canEdit
-                    ? () => generateAvatar(currentUser)
-                    : null,
-              ),
-            ),
-            const SizedBox(height: 16.0),
-            MenuCardWidget(
-              children: [
-                MenuItemWidget(
-                  label: 'Nome',
-                  height: 64.0,
-                  spacing: 12.0,
-                  value: currentUser.displayName,
-                  icon: Icons.person_outline,
-                  onPressed: state.canEdit ? () => editName(currentUser) : null,
-                ),
-              ],
+            MenuItemWidget(
+              label: 'Nome',
+              height: 64.0,
+              spacing: 12.0,
+              value: displayName,
+              onPressed: onNamePressed,
+              icon: Icons.person_outline,
             ),
           ],
         ),
-      );
+      ],
+    ),
+  );
 }

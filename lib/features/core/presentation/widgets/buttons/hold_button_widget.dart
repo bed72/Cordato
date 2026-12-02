@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'package:cordato/features/core/presentation/animations/animation.dart';
-import 'package:cordato/features/core/presentation/extensions/button_style_extension.dart';
 import 'package:cordato/features/core/presentation/extensions/context_extension.dart';
+import 'package:cordato/features/core/presentation/extensions/button_style_extension.dart';
 
 import 'package:cordato/features/core/presentation/widgets/bounce_widget.dart';
 import 'package:cordato/features/core/presentation/widgets/circular_progress_indicator_widget.dart';
@@ -78,43 +78,64 @@ class HoldButtonWidgetState extends State<HoldButtonWidget>
           width: double.infinity,
           child: ClipRRect(
             borderRadius: .circular(16.0),
-            child: Stack(children: [_buildBase(), _buildOverlay()]),
+            child: Stack(
+              children: [
+                _HoldButtonBaseWidget(
+                  label: widget.label,
+                  isLoading: widget.isLoading,
+                  onPressed: _enabled ? _onTap : null,
+                ),
+                _HoldProgressOverlayWidget(progress: _controller),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
 
-  SizedBox _buildBase() => SizedBox(
+final class const _HoldButtonBaseWidget({
+  required final String label,
+  required final bool isLoading,
+  required final VoidCallback? onPressed,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => SizedBox(
     width: double.infinity,
     child: ElevatedButton(
-      onPressed: _enabled ? _onTap : null,
-      style: widget.isLoading
+      onPressed: onPressed,
+      style: isLoading
           ? Theme.of(context).elevatedButtonTheme.style?.loadingStyle
           : null,
       child: SwitcherAnimation(
-        child: widget.isLoading
+        child: isLoading
             ? CircularProgressIndicatorWidget(
                 key: const ValueKey('loading'),
                 width: 20.0,
                 height: 20.0,
                 color: context.colors.onPrimary,
               )
-            : Text(key: const ValueKey('content'), widget.label),
+            : Text(key: const ValueKey('content'), label),
       ),
     ),
   );
+}
 
-  Widget _buildOverlay() => Positioned.fill(
+final class const _HoldProgressOverlayWidget({
+  required final Animation<double> progress,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Positioned.fill(
     child: IgnorePointer(
       child: AnimatedBuilder(
-        animation: _controller,
+        animation: progress,
         builder: (_, _) {
-          if (_controller.value == 0) return const SizedBox.shrink();
+          if (progress.value == 0) return const SizedBox.shrink();
 
           return FractionallySizedBox(
             alignment: .centerLeft,
-            widthFactor: _controller.value,
+            widthFactor: progress.value,
             child: DecoratedBox(
               decoration: BoxDecoration(
                 borderRadius: .circular(16.0),

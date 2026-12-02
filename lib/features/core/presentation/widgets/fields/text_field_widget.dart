@@ -2,9 +2,9 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 
+import 'package:cordato/features/core/presentation/widgets/icons/icon_widget.dart';
 import 'package:cordato/features/core/presentation/extensions/context_extension.dart';
 import 'package:cordato/features/core/presentation/widgets/buttons/icon_button_widget.dart';
-import 'package:cordato/features/core/presentation/widgets/icons/icon_widget.dart';
 import 'package:cordato/features/core/presentation/widgets/fields/colored_text_selection_controls.dart';
 
 class const TextFieldWidget({
@@ -126,27 +126,69 @@ class _TextFieldWidgetState extends State<TextFieldWidget> {
   @override
   Widget build(BuildContext context) {
     final color = _color();
+    final suffixIcon = switch (widget.trailingIcon) {
+      final icon? when !widget.hideTrailingIconWhenEmpty || _hasText =>
+        IconButtonWidget(
+          iconColor: color,
+          withoutBackground: true,
+          icon: icon,
+          onPress: widget.enabled && !widget.absorbing
+              ? widget.onTrailingIconTap
+              : null,
+          backgroundColor: Colors.transparent,
+        ),
+      _ => null,
+    };
 
     return Column(
       crossAxisAlignment: .start,
       children: [
-        _buildLabel(color),
+        _TextFieldLabelWidget(label: widget.label, color: color),
         const SizedBox(height: 4.0),
-        AbsorbPointer(absorbing: widget.absorbing, child: _buildField(color)),
-        if (_isFailure) ...[const SizedBox(height: 8.0), _buildFailure(color)],
+        AbsorbPointer(
+          absorbing: widget.absorbing,
+          child: _TextFieldInputWidget(
+            configuration: widget,
+            focusNode: _focus,
+            controller: _controller,
+            color: color,
+            suffixIcon: suffixIcon,
+            onChanged: _onChanged,
+          ),
+        ),
+        if (widget.failure case final failure?) ...[
+          const SizedBox(height: 8.0),
+          _TextFieldFailureWidget(message: failure, color: color),
+        ],
       ],
     );
   }
+}
 
-  Widget _buildLabel(Color color) => Text(
-    widget.label,
+final class const _TextFieldLabelWidget({
+  required final String label,
+  required final Color color,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => Text(
+    label,
     style: context.typography.bodyLarge?.copyWith(
       color: color,
       fontWeight: .w500,
     ),
   );
+}
 
-  Widget _buildField(Color color) => TextSelectionTheme(
+final class const _TextFieldInputWidget({
+  required final Color color,
+  required final FocusNode focusNode,
+  required final TextFieldWidget configuration,
+  required final ValueChanged<String> onChanged,
+  required final TextEditingController controller,
+  required final Widget? suffixIcon,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) => TextSelectionTheme(
     data: TextSelectionTheme.of(context).copyWith(
       cursorColor: color,
       selectionHandleColor: color,
@@ -155,27 +197,27 @@ class _TextFieldWidgetState extends State<TextFieldWidget> {
     child: SizedBox(
       height: 56.0,
       child: TextField(
-        focusNode: _focus,
+        focusNode: focusNode,
         cursorHeight: 16.0,
         cursorColor: color,
         autocorrect: false,
-        onChanged: _onChanged,
-        enabled: widget.enabled,
-        controller: _controller,
+        onChanged: onChanged,
+        controller: controller,
         enableSuggestions: false,
-        readOnly: widget.readOnly,
         textAlignVertical: .center,
-        autofocus: widget.autofocus,
-        obscureText: widget.obscureText,
-        onSubmitted: widget.onSubmitted,
-        onEditingComplete: widget.onEditingComplete,
-        keyboardType: widget.keyboardType,
-        autofillHints: widget.autofillHints,
-        textInputAction: widget.inputAction,
-        inputFormatters: widget.inputFormatters,
+        enabled: configuration.enabled,
+        readOnly: configuration.readOnly,
+        autofocus: configuration.autofocus,
+        obscureText: configuration.obscureText,
+        onSubmitted: configuration.onSubmitted,
+        keyboardType: configuration.keyboardType,
+        autofillHints: configuration.autofillHints,
+        textInputAction: configuration.inputAction,
         spellCheckConfiguration: const .disabled(),
-        textCapitalization: widget.textCapitalization,
-        maxLines: widget.obscureText ? 1 : widget.maxLines,
+        inputFormatters: configuration.inputFormatters,
+        onEditingComplete: configuration.onEditingComplete,
+        textCapitalization: configuration.textCapitalization,
+        maxLines: configuration.obscureText ? 1 : configuration.maxLines,
         style: context.typography.bodyMedium?.copyWith(
           color: color,
           height: 1.0,
@@ -188,14 +230,17 @@ class _TextFieldWidgetState extends State<TextFieldWidget> {
         ),
         decoration: InputDecoration(
           hintMaxLines: 1,
-          hintText: widget.hint,
-          suffixIcon: _buildSuffixIcon(color),
+          suffixIcon: suffixIcon,
+          hintText: configuration.hint,
           constraints: const .tightFor(height: 56.0),
-          errorBorder: _outlinedBorder(context.colors.error),
-          border: _outlinedBorder(context.colors.onSurfaceVariant),
-          focusedErrorBorder: _outlinedBorder(context.colors.error),
+          errorBorder: _outlinedBorder(context, context.colors.error),
+          border: _outlinedBorder(context, context.colors.onSurfaceVariant),
+          focusedErrorBorder: _outlinedBorder(context, context.colors.error),
           focusedBorder: _outlinedBorder(
-            _isFailure ? context.colors.error : context.colors.primary,
+            context,
+            configuration.failure != null
+                ? context.colors.error
+                : context.colors.primary,
           ),
           contentPadding: const .symmetric(horizontal: 8.0, vertical: 20.0),
           hintStyle: context.typography.bodyMedium?.copyWith(
@@ -203,32 +248,33 @@ class _TextFieldWidgetState extends State<TextFieldWidget> {
             color: color.withValues(alpha: .82),
           ),
           disabledBorder: _outlinedBorder(
+            context,
             context.colors.onSurfaceVariant.withValues(alpha: .4),
           ),
           enabledBorder: _outlinedBorder(
-            _isFailure ? context.colors.error : context.colors.onSurfaceVariant,
+            context,
+            configuration.failure != null
+                ? context.colors.error
+                : context.colors.onSurfaceVariant,
           ),
         ),
       ),
     ),
   );
 
-  Widget? _buildSuffixIcon(Color color) {
-    if (widget.trailingIcon == null) return null;
-    if (widget.hideTrailingIconWhenEmpty && !_hasText) return null;
+  OutlineInputBorder _outlinedBorder(BuildContext context, Color color) =>
+      OutlineInputBorder(
+        borderSide: BorderSide(color: color),
+        borderRadius: context.radius.cornerRadius100,
+      );
+}
 
-    return IconButtonWidget(
-      iconColor: color,
-      withoutBackground: true,
-      icon: widget.trailingIcon!,
-      onPress: widget.enabled && !widget.absorbing
-          ? widget.onTrailingIconTap
-          : null,
-      backgroundColor: Colors.transparent,
-    );
-  }
-
-  Widget _buildFailure(Color color) {
+final class const _TextFieldFailureWidget({
+  required final String message,
+  required final Color color,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
     final failureColor = color.withValues(alpha: .82);
 
     return Row(
@@ -237,7 +283,7 @@ class _TextFieldWidgetState extends State<TextFieldWidget> {
         IconWidget(icon: Icons.help_outline, color: failureColor, size: 16.0),
         Expanded(
           child: Text(
-            widget.failure!,
+            message,
             style: context.typography.bodyMedium?.copyWith(
               height: 1.0,
               color: failureColor,
@@ -247,9 +293,4 @@ class _TextFieldWidgetState extends State<TextFieldWidget> {
       ],
     );
   }
-
-  OutlineInputBorder _outlinedBorder(Color color) => OutlineInputBorder(
-    borderSide: BorderSide(color: color),
-    borderRadius: context.radius.cornerRadius100,
-  );
 }
