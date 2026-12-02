@@ -17,8 +17,8 @@ if (signingPropertiesFile.isFile) {
 fun releaseSigningValue(propertyName: String, environmentName: String): String? =
     System.getenv(environmentName) ?: signingProperties.getProperty(propertyName)
 
-val releaseStoreFile = releaseSigningValue("storeFile", "ANDROID_RELEASE_STORE_FILE")
 val releaseKeyAlias = releaseSigningValue("keyAlias", "ANDROID_RELEASE_KEY_ALIAS")
+val releaseStoreFile = releaseSigningValue("storeFile", "ANDROID_RELEASE_STORE_FILE")
 val releaseKeyPassword = releaseSigningValue("keyPassword", "ANDROID_RELEASE_KEY_PASSWORD")
 val releaseStorePassword = releaseSigningValue("storePassword", "ANDROID_RELEASE_STORE_PASSWORD")
 
@@ -53,11 +53,11 @@ android {
     }
 
     defaultConfig {
-        minSdk = 31
+        minSdk = 32
+        targetSdk = 37
         applicationId = "com.bed.cordato"
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-        targetSdk = flutter.targetSdkVersion
     }
 
     signingConfigs {
@@ -65,9 +65,10 @@ android {
             if (!releaseStoreFile.isNullOrBlank()) {
                 storeFile = rootProject.file(releaseStoreFile)
             }
-            storePassword = releaseStorePassword
+
             keyAlias = releaseKeyAlias
             keyPassword = releaseKeyPassword
+            storePassword = releaseStorePassword
         }
     }
 

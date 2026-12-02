@@ -3,13 +3,21 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('Android requires Android 12 independently of the Flutter default', () {
+  test('Android compiles and targets API 37 and requires at least API 32', () {
     final app = File('android/app/build.gradle.kts').readAsStringSync();
+    final compileVersions = RegExp(r'\bcompileSdk\s*=\s*([^;\r\n]+)')
+        .allMatches(app)
+        .map((match) => match.group(1)!.trim());
     final minimumVersions = RegExp(r'\bminSdk\s*=\s*([^;\r\n]+)')
         .allMatches(app)
         .map((match) => match.group(1)!.trim());
+    final targetVersions = RegExp(r'\btargetSdk\s*=\s*([^;\r\n]+)')
+        .allMatches(app)
+        .map((match) => match.group(1)!.trim());
 
-    expect(minimumVersions, ['31']);
+    expect(compileVersions, ['37']);
+    expect(minimumVersions, ['32']);
+    expect(targetVersions, ['37']);
   });
 
   test(
