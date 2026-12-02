@@ -78,4 +78,23 @@ void main() {
     expect(source, contains('context.radius.cornerRadius100'));
     expect(source, isNot(contains('onLongPress')));
   });
+
+  test('the expense action stays mounted when Dashboard becomes context', () {
+    final screen = File(
+      'lib/features/dashboard/presentation/screens/dashboard_screen.dart',
+    ).readAsStringSync();
+    final action = File(
+      'lib/features/dashboard/presentation/widgets/action_button_dashboard_widget.dart',
+    ).readAsStringSync();
+
+    expect(
+      screen,
+      matches(
+        r'floatingActionButton: ActionButtonDashboardWidget\(\s*'
+        r'isVisible: !isContextPane,',
+      ),
+    );
+    expect(action, contains('if (!isVisible)'));
+    expect(action, contains('return const SizedBox.shrink()'));
+  });
 }

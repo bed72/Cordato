@@ -102,7 +102,7 @@ void main() {
         'lib/features/metrics/presentation/widgets/expense_metrics_carousel_widget.dart',
       ).readAsStringSync();
 
-      expect(grid, contains('final bottomHeight = layout.lowerHeight;'));
+      expect(grid, contains(': layout.lowerHeight,'));
       expect(grid, isNot(contains('final double? lowerHeight')));
       expect(carousel, isNot(contains('lowerHeight: lowerHeight')));
     });
@@ -173,7 +173,7 @@ void main() {
         RegExp(r'horizontal:\s*([\d.]+)').firstMatch(carousel)!.group(1)!,
       );
       final contentReduction = double.parse(
-        RegExp(r'constraints.maxWidth - ([\d.]+)')
+        RegExp(r'_pageHorizontalInsets = ([\d.]+)')
             .firstMatch(carousel)!
             .group(1)!,
       );

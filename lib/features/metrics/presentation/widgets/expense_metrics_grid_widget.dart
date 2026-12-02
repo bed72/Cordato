@@ -15,58 +15,71 @@ final class const ExpenseMetricsGridWidget({
   final double? upperHeight,
   final VoidCallback? onExpensesChanged,
   final ({DateTime from, DateTime to})? period,
+  final bool isWide = false,
   final bool showCategoryTip = false,
 }) extends StatelessWidget {
-  bool get hasCategoryTip => showCategoryTip && categories.length == 1;
+  static const double _spacing = 12.0;
+  static const double _minimumWideCardWidth = 300.0;
+
+  static bool supportsWideLayout(BuildContext context, double width) {
+    final textScale = MediaQuery.textScalerOf(context).scale(16.0) / 16.0;
+    return (width - _spacing) / 2 >=
+        _minimumWideCardWidth * math.max(1.0, textScale);
+  }
+
+  bool get hasCategoryTip =>
+      showCategoryTip &&
+      (isWide ? categories.length.isOdd : categories.length == 1);
+
+  List<List<Widget>> get _rows {
+    final cards = [
+      for (final (index, category) in categories.indexed)
+        ExpenseCategoryCardWidget(
+          compact: isWide || index == 0,
+          period: period,
+          highlighted: index == 0,
+          illustrated: index == 1 && (isWide || categories.length == 2),
+          formatter: moneyFormatter,
+          category: category,
+          onExpensesChanged: onExpensesChanged,
+        ),
+      if (hasCategoryTip) const ExpenseMetricsTipCardWidget(),
+    ];
+
+    if (isWide) {
+      return [
+        cards.take(2).toList(),
+        if (cards.length > 2) cards.skip(2).toList(),
+      ];
+    }
+    return [
+      [cards.first],
+      if (cards.length > 1) cards.skip(1).toList(),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final layout = buildLayout(context, constraints.maxWidth);
-        final topHeight = math.max(layout.upperHeight, upperHeight ?? 0.0);
-        final bottomHeight = layout.lowerHeight;
+        final rows = _rows;
+        final layout = _measureRows(context, constraints.maxWidth, rows);
 
         return Column(
-          spacing: 12.0,
+          spacing: _spacing,
           mainAxisSize: .min,
           crossAxisAlignment: .stretch,
           children: [
-            SizedBox(
-              height: topHeight,
-              child: ExpenseCategoryCardWidget(
-                compact: true,
-                period: period,
-                highlighted: true,
-                formatter: moneyFormatter,
-                category: categories.first,
-                onExpensesChanged: onExpensesChanged,
-              ),
-            ),
-            if (categories.length > 1)
+            for (final (index, row) in rows.indexed)
               SizedBox(
-                height: bottomHeight,
+                height: index == 0
+                    ? math.max(layout.upperHeight, upperHeight ?? 0.0)
+                    : layout.lowerHeight,
                 child: Row(
-                  spacing: 12.0,
+                  spacing: _spacing,
                   crossAxisAlignment: .stretch,
-                  children: [
-                    for (final category in categories.skip(1))
-                      Expanded(
-                        child: ExpenseCategoryCardWidget(
-                          period: period,
-                          category: category,
-                          formatter: moneyFormatter,
-                          illustrated: categories.length == 2,
-                          onExpensesChanged: onExpensesChanged,
-                        ),
-                      ),
-                  ],
+                  children: [for (final card in row) Expanded(child: card)],
                 ),
-              ),
-            if (hasCategoryTip)
-              SizedBox(
-                height: bottomHeight,
-                child: const ExpenseMetricsTipCardWidget(),
               ),
           ],
         );
@@ -74,44 +87,50 @@ final class const ExpenseMetricsGridWidget({
     );
   }
 
-  ({double upperHeight, double lowerHeight, double height}) buildLayout(
+  ({double upperHeight, double lowerHeight}) buildLayout(
     BuildContext context,
     double width,
-  ) {
-    final heights = [
-      for (final (index, category) in categories.indexed)
-        ExpenseCategoryCardWidget(
-          compact: true,
-          category: category,
-          highlighted: index == 0,
-          formatter: moneyFormatter,
-        ).buildHeightFor(
-          context: context,
-          category: category,
-          highlighted: index == 0,
-          formatter: moneyFormatter,
-          width: index == 0 || categories.length == 2
-              ? width
-              : (width - 12.0) / 2.0,
-        ),
-    ];
-    final topHeight = heights.first;
-    final bottomHeight = hasCategoryTip
-        ? math.max(
-            topHeight,
-            const ExpenseMetricsTipCardWidget().buildHeightFor(
-              context: context,
-              width: width,
-            ),
-          )
-        : heights.skip(1).fold(0.0, math.max);
+  ) => _measureRows(context, width, _rows);
 
+  ({double upperHeight, double lowerHeight}) _measureRows(
+    BuildContext context,
+    double width,
+    List<List<Widget>> rows,
+  ) {
+    final topHeight = _measureRow(context, width, rows.first);
+    final bottomHeight = rows.length == 1
+        ? 0.0
+        : _measureRow(context, width, rows.last);
     return (
       upperHeight: topHeight,
-      lowerHeight: bottomHeight,
-      height:
-          topHeight +
-          (categories.length > 1 || hasCategoryTip ? 12.0 + bottomHeight : 0.0),
+      lowerHeight: !isWide && hasCategoryTip
+          ? math.max(topHeight, bottomHeight)
+          : bottomHeight,
     );
+  }
+
+  double _measureRow(BuildContext context, double width, List<Widget> row) {
+    final cardWidth = row.length == 1 ? width : (width - _spacing) / 2;
+    return row
+        .map(
+          (card) => switch (card) {
+            ExpenseCategoryCardWidget() => card.buildHeightFor(
+              context: context,
+              width: cardWidth,
+              highlighted: card.highlighted,
+              category: card.category,
+              formatter: card.formatter,
+              illustrated: isWide && card.illustrated,
+            ),
+            ExpenseMetricsTipCardWidget() => card.buildHeightFor(
+              context: context,
+              width: cardWidth,
+            ),
+            _ => throw StateError(
+              'Unsupported metrics card: ${card.runtimeType}',
+            ),
+          },
+        )
+        .reduce(math.max);
   }
 }

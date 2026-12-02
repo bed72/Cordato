@@ -17,6 +17,18 @@ extension ExpenseMetricsCategoriesExtension
 
 extension ExpenseMetricsPagesExtension
     on List<List<ExpenseCategoryMetricsEntity>> {
-  bool showsCategoryTipAt(int index) =>
-      length > 1 && index == length - 1 && this[index].length == 1;
+  List<List<ExpenseCategoryMetricsEntity>> get wideCardPages {
+    final categories = expand((page) => page).toList();
+    return [
+      for (int start = 0; start < categories.length; start += 4)
+        categories.skip(start).take(4).toList(),
+    ];
+  }
+
+  bool showsCategoryTipAt(int index, {bool isWide = false}) =>
+      isNotEmpty &&
+      index == length - 1 &&
+      (isWide
+          ? this[index].length.isOdd
+          : length > 1 && this[index].length == 1);
 }

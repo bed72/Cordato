@@ -2,8 +2,8 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
-import 'package:cordato/features/core/presentation/extensions/context_extension.dart';
 import 'package:cordato/features/core/presentation/formatters/money_formatter.dart';
+import 'package:cordato/features/core/presentation/extensions/context_extension.dart';
 
 import 'package:cordato/features/metrics/domain/entities/expense_category_metrics_entity.dart';
 import 'package:cordato/features/metrics/presentation/widgets/expense_metrics_grid_widget.dart';
@@ -14,9 +14,18 @@ final class const ExpenseMetricsCarouselWidget({
   super.key,
   required final IMoneyFormatter moneyFormatter,
   required final List<List<ExpenseCategoryMetricsEntity>> pages,
+  final bool isWide = false,
   final VoidCallback? onExpensesChanged,
   final ({DateTime from, DateTime to})? period,
 }) extends StatefulWidget {
+  static const double _pageHorizontalInsets = 32.0;
+
+  static bool supportsWideLayout(BuildContext context, double width) =>
+      ExpenseMetricsGridWidget.supportsWideLayout(
+        context,
+        width - _pageHorizontalInsets,
+      );
+
   @override
   State<ExpenseMetricsCarouselWidget> createState() =>
       _ExpenseMetricsCarouselWidgetState();
@@ -30,13 +39,19 @@ final class _ExpenseMetricsCarouselWidgetState
     return LayoutBuilder(
       builder: (context, constraints) {
         configureViewport(constraints.maxWidth);
-        final pageWidth = constraints.maxWidth - 32.0;
+        final pageWidth =
+            constraints.maxWidth -
+            ExpenseMetricsCarouselWidget._pageHorizontalInsets;
         final layouts = widget.pages.indexed
             .map(
               (entry) => ExpenseMetricsGridWidget(
                 categories: entry.$2,
                 moneyFormatter: widget.moneyFormatter,
-                showCategoryTip: widget.pages.showsCategoryTipAt(entry.$1),
+                isWide: widget.isWide,
+                showCategoryTip: widget.pages.showsCategoryTipAt(
+                  entry.$1,
+                  isWide: widget.isWide,
+                ),
               ).buildLayout(context, pageWidth),
             )
             .toList();
@@ -66,11 +81,15 @@ final class _ExpenseMetricsCarouselWidgetState
                       padding: const .symmetric(horizontal: 6.0),
                       child: ExpenseMetricsGridWidget(
                         period: widget.period,
+                        isWide: widget.isWide,
                         upperHeight: upperHeight,
                         categories: widget.pages[index],
                         moneyFormatter: widget.moneyFormatter,
                         onExpensesChanged: widget.onExpensesChanged,
-                        showCategoryTip: widget.pages.showsCategoryTipAt(index),
+                        showCategoryTip: widget.pages.showsCategoryTipAt(
+                          index,
+                          isWide: widget.isWide,
+                        ),
                       ),
                     ),
                   ),

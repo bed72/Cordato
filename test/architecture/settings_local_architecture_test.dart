@@ -33,7 +33,7 @@ void main() {
     expect(source, contains("label: 'Dados'"));
     expect(source, isNot(contains('.close(')));
     expect(source, isNot(contains('onPersonalDataPressed')));
-    expect(source, contains('RouteEnum.user.path'));
+    expect(source, contains('destination: RouteEnum.user'));
   });
 
   test('the single Settings module declares full local destinations', () {

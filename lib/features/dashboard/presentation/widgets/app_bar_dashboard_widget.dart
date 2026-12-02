@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:cordato/features/core/presentation/extensions/context_extension.dart';
 import 'package:cordato/features/user/domain/entities/user_entity.dart';
 
 import 'package:cordato/features/dashboard/presentation/widgets/user/user_name_widget.dart';
@@ -20,10 +21,11 @@ final class const AppBarDashboardWidget({
       toolbarHeight: preferredSize.height,
       title: UserNameWidget(user: user, isLoading: isLoading),
       actions: [
-        Padding(
-          padding: const .only(right: 16.0),
-          child: const MenuButtonDashboardWidget(),
-        ),
+        if (!context.isContextPane)
+          const Padding(
+            padding: .only(right: 16.0),
+            child: MenuButtonDashboardWidget(),
+          ),
       ],
     );
   }

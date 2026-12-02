@@ -4,6 +4,37 @@ import 'package:cordato/features/metrics/domain/entities/expense_category_metric
 import 'package:cordato/features/metrics/presentation/extensions/expense_metrics_categories_extension.dart';
 
 void main() {
+  group('Wide category pages', () {
+    const scenarios = {
+      0: <int>[],
+      1: [1],
+      2: [2],
+      3: [3],
+      4: [4],
+      5: [4, 1],
+      6: [4, 2],
+      7: [4, 3],
+      8: [4, 4],
+      9: [4, 4, 1],
+    };
+
+    for (final scenario in scenarios.entries) {
+      final count = scenario.key;
+      test('$count categories fill pairs and use at most one tip', () {
+        final categories = _categories(count);
+        final pages = categories.cardPages.wideCardPages;
+        final pagesWithTip = [
+          for (final (index, _) in pages.indexed)
+            if (pages.showsCategoryTipAt(index, isWide: true)) index,
+        ];
+
+        expect(pages.map((page) => page.length), orderedEquals(scenario.value));
+        expect(pages.expand((page) => page), orderedEquals(categories));
+        expect(pagesWithTip, count.isOdd ? [pages.length - 1] : <int>[]);
+      });
+    }
+  });
+
   group('Category tip visibility', () {
     const scenarios = {
       0: <int>[],

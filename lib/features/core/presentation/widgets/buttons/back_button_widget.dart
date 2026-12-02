@@ -9,23 +9,25 @@ final class const BackButtonWidget({
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      label: 'Voltar',
-      child: Opacity(
-        opacity: onPress == null ? .55 : 1.0,
-        child: NavigationIconButtonWidget(
-          onPress: onPress == null
-              ? null
-              : () {
-                  context.dismissKeyboard();
-                  onPress!();
-                },
-          icon: Icons.chevron_left,
-          iconColor: onPress == null
-              ? context.colors.onSurfaceVariant
-              : context.colors.onSurface,
-        ),
-      ),
-    );
+    return context.isContextPane
+        ? const SizedBox.shrink()
+        : Semantics(
+            label: 'Voltar',
+            child: Opacity(
+              opacity: onPress == null ? .55 : 1.0,
+              child: NavigationIconButtonWidget(
+                onPress: onPress == null
+                    ? null
+                    : () {
+                        context.dismissKeyboard();
+                        onPress!();
+                      },
+                icon: Icons.chevron_left,
+                iconColor: onPress == null
+                    ? context.colors.onSurfaceVariant
+                    : context.colors.onSurface,
+              ),
+            ),
+          );
   }
 }

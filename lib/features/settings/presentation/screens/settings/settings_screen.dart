@@ -3,12 +3,15 @@ import 'package:flutter_modular/flutter_modular.dart' show ModularNavigationX;
 
 import 'package:cordato/features/core/presentation/enums/route_enum.dart';
 import 'package:cordato/features/core/presentation/widgets/header_widget.dart';
+import 'package:cordato/features/core/presentation/widgets/icons/icon_widget.dart';
+import 'package:cordato/features/core/presentation/extensions/context_extension.dart';
 import 'package:cordato/features/core/presentation/widgets/menu/menu_card_widget.dart';
 import 'package:cordato/features/core/presentation/widgets/menu/menu_item_widget.dart';
 import 'package:cordato/features/core/presentation/widgets/menu/menu_section_widget.dart';
+
+import 'package:cordato/features/settings/presentation/screens/settings/widgets/export_expenses_widget.dart';
 import 'package:cordato/features/settings/presentation/screens/settings/widgets/settings_app_bar_widget.dart';
 import 'package:cordato/features/settings/presentation/screens/settings/widgets/settings_support_badge_widget.dart';
-import 'package:cordato/features/settings/presentation/screens/settings/widgets/export_expenses_widget.dart';
 
 final class const SettingsScreen({super.key}) extends StatelessWidget {
   @override
@@ -36,11 +39,10 @@ final class const SettingsScreen({super.key}) extends StatelessWidget {
                         label: 'Perfil local',
                         child: MenuCardWidget(
                           children: [
-                            MenuItemWidget(
+                            const _SettingsDestinationWidget(
                               label: 'Dados pessoais',
                               icon: Icons.person_outline,
-                              onPressed: () =>
-                                  context.pushNamed(RouteEnum.user.path),
+                              destination: RouteEnum.user,
                             ),
                           ],
                         ),
@@ -57,26 +59,20 @@ final class const SettingsScreen({super.key}) extends StatelessWidget {
                         label: 'Informações',
                         child: MenuCardWidget(
                           children: [
-                            MenuItemWidget(
+                            const _SettingsDestinationWidget(
                               label: 'Termos de uso',
                               icon: Icons.receipt_long_outlined,
-                              onPressed: () => context.pushNamed(
-                                RouteEnum.informationTerms.path,
-                              ),
+                              destination: RouteEnum.informationTerms,
                             ),
-                            MenuItemWidget(
+                            const _SettingsDestinationWidget(
                               label: 'Política de Privacidade',
                               icon: Icons.verified_user_outlined,
-                              onPressed: () => context.pushNamed(
-                                RouteEnum.informationPrivacy.path,
-                              ),
+                              destination: RouteEnum.informationPrivacy,
                             ),
-                            MenuItemWidget(
+                            const _SettingsDestinationWidget(
                               label: 'Ajuda',
                               icon: Icons.help_outline,
-                              onPressed: () => context.pushNamed(
-                                RouteEnum.informationHelp.path,
-                              ),
+                              destination: RouteEnum.informationHelp,
                             ),
                           ],
                         ),
@@ -86,13 +82,11 @@ final class const SettingsScreen({super.key}) extends StatelessWidget {
                         label: 'Apoio',
                         child: MenuCardWidget(
                           children: [
-                            MenuItemWidget(
+                            const _SettingsDestinationWidget(
                               label: 'Pague-me um café',
                               icon: Icons.coffee_outlined,
-                              onPressed: () => context.pushNamed(
-                                RouteEnum.settingsSupport.path,
-                              ),
-                              trailing: const SettingsSupportBadgeWidget(),
+                              destination: RouteEnum.settingsSupport,
+                              trailing: SettingsSupportBadgeWidget(),
                             ),
                           ],
                         ),
@@ -105,6 +99,39 @@ final class const SettingsScreen({super.key}) extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+final class const _SettingsDestinationWidget({
+  required final String label,
+  required final IconData icon,
+  required final RouteEnum destination,
+  final Widget? trailing,
+}) extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final isContextPane = context.isContextPane;
+    final isSelected =
+        isContextPane && context.activePageName == destination.path;
+
+    return MenuItemWidget(
+      label: label,
+      icon: icon,
+      selected: isSelected ? true : null,
+      showChevron: !isContextPane,
+      trailing: switch ((isContextPane, isSelected)) {
+        (true, true) => IconWidget(
+          icon: Icons.check,
+          size: 20.0,
+          color: context.colors.onSurfaceVariant,
+        ),
+        (true, false) => null,
+        _ => trailing,
+      },
+      onPressed: isContextPane
+          ? null
+          : () => context.pushNamed(destination.path),
     );
   }
 }

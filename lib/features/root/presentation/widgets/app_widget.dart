@@ -39,8 +39,12 @@ final class _AppWidgetState extends State<AppWidget> with AppWidgetStateMixin {
         debugShowCheckedModeBanner: kDebugMode,
         supportedLocales: const [Locale('pt', 'BR')],
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        builder: (_, child) =>
-            ToastProviderWidget(child: child ?? const SizedBox.shrink()),
+        builder: (context, child) => ToastProviderWidget(
+          child: ColoredBox(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            child: child ?? const SizedBox.shrink(),
+          ),
+        ),
       ),
     );
   }

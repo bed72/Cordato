@@ -539,11 +539,28 @@ Navegação nova usa extensões de BuildContext no widget/mixin responsável.
 Argumentos levam dados, não callbacks. Preserve callbacks legados fora do escopo
 até migrar seus consumidores explicitamente.
 
+O Navigator do Modular mantém uma única pilha. Em janelas com espaço para
+dois painéis com pelo menos 320 pixels lógicos úteis após os recuos laterais,
+a rota imediatamente anterior
+fica visível à esquerda como contexto; somente o topo, à direita, recebe
+interação. Sem espaço ou sem rota anterior, o topo ocupa a janela. Uma
+dobradiça vertical informada pelo sistema ou um respiro separa os painéis.
+A esquerda usa o mesmo fundo da direita e não mostra controles de navegação
+ativos. Configurações sinaliza o destino aberto com um ícone neutro.
+Avançar e voltar têm transições curtas, respeitando a
+preferência de movimento reduzido. O redimensionamento não altera a pilha nem
+recria as páginas. Bottom sheets continuam sobre o Navigator, limitadas ao
+painel direito quando a rota que as abriu está em um layout com dois painéis.
+
 ExpensesScreen abre edição com retorno `ExpenseEntity?`. Dashboard e Metrics
 recarregam ao retornar da listagem mesmo sem mutação. O botão manual da Dashboard
 abre Expense com retorno tipado, `returnToPrevious` e o mês selecionado; solicita
 DashboardExpensesChanged somente após despesa confirmada, contexto montado e
 mesma instância viva do DashboardBloc. Cancelamento não solicita atualização.
+O widget da ação continua montado enquanto seu botão está oculto no painel
+de contexto, preservando o retorno do cadastro.
+Quando o resumo mensal comporta duas colunas, o carrossel usa até quatro
+categorias por página e coloca a dica na última vaga de uma linha incompleta.
 
 O core registra `IExpenseCalendar` como singleton lazy, com contrato e
 implementação em `expense_date_window.dart`. Dashboard e Expense recebem o

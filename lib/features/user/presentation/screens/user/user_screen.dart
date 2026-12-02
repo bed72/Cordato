@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:cordato/features/core/presentation/extensions/context_extension.dart';
 import 'package:cordato/features/core/presentation/screens/error_screen.dart';
 import 'package:cordato/features/core/presentation/widgets/header_widget.dart';
 import 'package:cordato/features/core/presentation/widgets/menu/menu_card_widget.dart';
@@ -50,10 +51,10 @@ final class _UserScreenState extends State<UserScreen>
             user ??
             const UserEntity(id: 0, name: 'Nome do usuário', seed: 'Cordato');
         final content = _UserProfileContentWidget(
-          displayName: profile.displayName,
           seed: avatarSeed(profile),
-          onAvatarPressed: state.canEdit ? () => generateAvatar(profile) : null,
+          displayName: profile.displayName,
           onNamePressed: state.canEdit ? () => editName(profile) : null,
+          onAvatarPressed: state.canEdit ? () => generateAvatar(profile) : null,
         );
 
         return Scaffold(
@@ -91,37 +92,43 @@ final class _UserScreenState extends State<UserScreen>
 }
 
 final class const _UserProfileContentWidget({
-  required final String displayName,
   required final String seed,
-  required final VoidCallback? onAvatarPressed,
+  required final String displayName,
   required final VoidCallback? onNamePressed,
+  required final VoidCallback? onAvatarPressed,
 }) extends StatelessWidget {
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    child: Column(
-      crossAxisAlignment: .stretch,
-      children: [
-        Center(
-          child: UserAvatarWidget(
-            name: displayName,
-            seed: seed,
-            onPressed: onAvatarPressed,
-          ),
-        ),
-        const SizedBox(height: 16.0),
-        MenuCardWidget(
-          children: [
-            MenuItemWidget(
-              label: 'Nome',
-              height: 64.0,
-              spacing: 12.0,
-              value: displayName,
-              onPressed: onNamePressed,
-              icon: Icons.person_outline,
+  Widget build(BuildContext context) {
+    final isContextPane = context.isContextPane;
+
+    return SingleChildScrollView(
+      child: Column(
+        spacing: 16.0,
+        crossAxisAlignment: .stretch,
+        children: [
+          Center(
+            child: UserAvatarWidget(
+              seed: seed,
+              name: displayName,
+              onPressed: onAvatarPressed,
+              showRefresh: !isContextPane,
             ),
-          ],
-        ),
-      ],
-    ),
-  );
+          ),
+          MenuCardWidget(
+            children: [
+              MenuItemWidget(
+                label: 'Nome',
+                height: 64.0,
+                spacing: 12.0,
+                value: displayName,
+                icon: Icons.person_outline,
+                showChevron: !isContextPane,
+                onPressed: isContextPane ? null : onNamePressed,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
 }

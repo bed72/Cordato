@@ -8,10 +8,11 @@ import 'package:flutter_modular/flutter_modular.dart';
 import 'package:cordato/features/core/presentation/enums/asset_enum.dart';
 import 'package:cordato/features/core/presentation/enums/route_enum.dart';
 import 'package:cordato/features/core/presentation/widgets/bounce_widget.dart';
+import 'package:cordato/features/core/presentation/formatters/money_formatter.dart';
 import 'package:cordato/features/core/presentation/widgets/images/image_widget.dart';
 import 'package:cordato/features/core/presentation/extensions/context_extension.dart';
-import 'package:cordato/features/core/presentation/formatters/money_formatter.dart';
 import 'package:cordato/features/core/presentation/widgets/icons/background_icon_widget.dart';
+
 import 'package:cordato/features/metrics/domain/entities/expense_category_metrics_entity.dart';
 import 'package:cordato/features/metrics/presentation/extensions/expense_category_metrics_extension.dart';
 
@@ -32,11 +33,12 @@ final class const ExpenseCategoryCardWidget({
   Future<void> _openExpenses(BuildContext context) async {
     final range = period;
     if (range == null || ModalRoute.of(context)?.isCurrent == false) return;
+    final notifyExpensesChanged = onExpensesChanged;
     await context.pushNamed(
       RouteEnum.expenses.path,
       arguments: (from: range.from, to: range.to, category: category.category),
     );
-    if (context.mounted) onExpensesChanged?.call();
+    notifyExpensesChanged?.call();
   }
 
   @override

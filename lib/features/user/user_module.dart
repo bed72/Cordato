@@ -1,6 +1,7 @@
 import 'package:flutter_modular/flutter_modular.dart';
 
 import 'package:cordato/features/core/presentation/enums/route_enum.dart';
+import 'package:cordato/features/core/presentation/navigation/adaptive_transition.dart';
 
 import 'package:cordato/features/user/presentation/screens/user/user_screen.dart';
 import 'package:cordato/features/user/presentation/screens/edit/edit_screen.dart';
@@ -18,6 +19,7 @@ final userModule = createModule(
     ..add<EditBloc>(EditBloc.new)
     ..route(
       RouteEnum.user.path,
+      transition: AdaptiveTransition(name: RouteEnum.user.path),
       child: (context, _) => UserScreen(
         bloc: inject<UserBloc>,
         onBackPressed: (context) => context.pop(),

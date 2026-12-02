@@ -2,6 +2,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 import 'package:flutter_bloc/flutter_bloc.dart' show BlocProvider;
 
 import 'package:cordato/features/core/presentation/enums/route_enum.dart';
+import 'package:cordato/features/core/presentation/navigation/adaptive_transition.dart';
 import 'package:cordato/features/core/presentation/extensions/bloc_scoped_extension.dart';
 
 import 'package:cordato/features/settings/infrastructure/repositories/export_repository.dart';
@@ -25,6 +26,7 @@ final settingsModule = createModule(
       )
       ..route(
         RouteEnum.settingsSupport.path,
+        transition: AdaptiveTransition(name: RouteEnum.settingsSupport.path),
         child: (_, _) => const SupportScreen(),
       );
   },

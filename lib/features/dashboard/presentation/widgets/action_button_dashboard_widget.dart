@@ -9,10 +9,16 @@ import 'package:cordato/features/dashboard/presentation/screens/bloc/dashboard_b
 import 'package:cordato/features/dashboard/presentation/screens/bloc/dashboard_event.dart';
 import 'package:cordato/features/dashboard/presentation/widgets/expense_action_button_widget.dart';
 
-final class const ActionButtonDashboardWidget({super.key})
-    extends StatelessWidget {
+final class const ActionButtonDashboardWidget({
+  super.key,
+  final bool isVisible = true,
+}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    if (!isVisible) {
+      return const SizedBox.shrink();
+    }
+
     return SafeArea(
       top: false,
       bottom: false,

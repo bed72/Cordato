@@ -28,9 +28,10 @@ final class const ExpensesSectionWidget({
   @override
   Widget build(BuildContext context) {
     final items = page?.items;
+    final isContextPane = context.isContextPane;
 
     return _RecentExpensesContentWidget(
-      onOpenExpenses: items == null || items.isEmpty
+      onOpenExpenses: isContextPane || items == null || items.isEmpty
           ? null
           : () => _openExpenses(context),
       child: switch (items) {

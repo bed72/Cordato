@@ -31,8 +31,10 @@ Entidades mensal/de categoria e response usam `total` em centavos, não
 despesas usam `amount`.
 `ExpenseMetricsPagesExtension` está em `expense_metrics_categories_extension.dart`.
 Paginação visual remove categorias não positivas, ordena por total decrescente
-com desempate estável e agrupa até três; a dica só aparece na última página com
-uma categoria quando existem várias páginas.
+com desempate estável. No layout compacto agrupa até três; a dica só aparece
+na última página com uma categoria quando existem várias páginas. No layout
+largo agrupa até quatro em duas colunas, preenchendo a última vaga com a dica
+quando a quantidade de categorias é ímpar.
 
 Infrastructure valida categorias pelo enum puro de Expense, sem importar sua
 implementação ou criar dependência reversa. Parsing inválido, categorias

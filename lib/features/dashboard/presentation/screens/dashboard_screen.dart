@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import 'package:cordato/features/core/presentation/extensions/context_extension.dart';
 import 'package:cordato/features/core/presentation/screens/error_screen.dart';
 import 'package:cordato/features/core/presentation/widgets/empty_state_widget.dart';
 import 'package:cordato/features/core/presentation/formatters/date_formatter.dart';
@@ -30,6 +31,8 @@ final class _DashboardScreenState extends State<DashboardScreen>
     with DashboardScreenStateMixin {
   @override
   Widget build(BuildContext context) {
+    final isContextPane = context.isContextPane;
+
     return BlocProvider.value(
       value: bloc,
       child: BlocBuilder<DashboardBloc, DashboardState>(
@@ -61,6 +64,7 @@ final class _DashboardScreenState extends State<DashboardScreen>
                           sliver: SliverToBoxAdapter(
                             child: DashboardMonthSelectorWidget(
                               isLoading: state.isLoading,
+                              showControls: !isContextPane,
                               formatter: widget.dateFormatter,
                               selectedMonth: state.selectedMonth,
                               onPreviousMonth: state.canGoBack
@@ -124,7 +128,9 @@ final class _DashboardScreenState extends State<DashboardScreen>
                   ),
                 ),
                 floatingActionButtonLocation: .endFloat,
-                floatingActionButton: const ActionButtonDashboardWidget(),
+                floatingActionButton: ActionButtonDashboardWidget(
+                  isVisible: !isContextPane,
+                ),
               ),
       ),
     );
