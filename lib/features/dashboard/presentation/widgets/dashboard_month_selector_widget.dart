@@ -12,7 +12,6 @@ final class const DashboardMonthSelectorWidget({
   required final VoidCallback? onNextMonth,
   required final VoidCallback? onPreviousMonth,
   final bool isLoading = false,
-  final bool showNavigation = true,
 }) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -54,7 +53,7 @@ final class const DashboardMonthSelectorWidget({
                 ),
               ),
             )
-          else if (showNavigation) ...[
+          else ...[
             _MonthButtonWidget(
               label: 'Mês anterior',
               icon: Icons.chevron_left,

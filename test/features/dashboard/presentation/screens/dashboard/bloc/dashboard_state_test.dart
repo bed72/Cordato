@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:cordato/features/core/presentation/expense_date_window.dart';
 import 'package:cordato/features/expense/domain/entities/expense_entity.dart';
 import 'package:cordato/features/expense/domain/entities/expense_page_entity.dart';
 
@@ -10,6 +11,7 @@ import 'package:cordato/features/dashboard/presentation/screens/bloc/dashboard_s
 
 void main() {
   final month = DateTime(2026, 11);
+  final dateWindow = ExpenseDateWindow(month);
   final emptyPage = ExpensePageEntity(items: [], nextPage: null);
   final populatedPage = ExpensePageEntity(
     items: [
@@ -34,6 +36,7 @@ void main() {
   group('Confirmed empty dashboard', () {
     test('requires both successful empty sections', () {
       final state = DashboardState(
+        dateWindow: dateWindow,
         phase: .ready,
         expenses: emptyPage,
         metrics: metrics(0),
@@ -49,6 +52,7 @@ void main() {
     ]) {
       test('$phase never presents an empty dashboard', () {
         final state = DashboardState(
+          dateWindow: dateWindow,
           phase: phase,
           expenses: emptyPage,
           metrics: metrics(0),
@@ -59,19 +63,28 @@ void main() {
     }
 
     test('missing metrics is not confirmed zero', () {
-      final state = DashboardState(phase: .ready, expenses: emptyPage);
+      final state = DashboardState(
+        dateWindow: dateWindow,
+        phase: .ready,
+        expenses: emptyPage,
+      );
 
       expect(state.isEmpty, isFalse);
     });
 
     test('missing expenses is not a confirmed empty list', () {
-      final state = DashboardState(phase: .ready, metrics: metrics(0));
+      final state = DashboardState(
+        dateWindow: dateWindow,
+        phase: .ready,
+        metrics: metrics(0),
+      );
 
       expect(state.isEmpty, isFalse);
     });
 
     test('a positive monthly total preserves financial sections', () {
       final state = DashboardState(
+        dateWindow: dateWindow,
         phase: .ready,
         expenses: emptyPage,
         metrics: metrics(100),
@@ -82,6 +95,7 @@ void main() {
 
     test('existing monthly expenses preserve financial sections', () {
       final state = DashboardState(
+        dateWindow: dateWindow,
         phase: .ready,
         expenses: populatedPage,
         metrics: metrics(0),

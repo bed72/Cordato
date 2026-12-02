@@ -541,9 +541,15 @@ até migrar seus consumidores explicitamente.
 
 ExpensesScreen abre edição com retorno `ExpenseEntity?`. Dashboard e Metrics
 recarregam ao retornar da listagem mesmo sem mutação. O botão manual da Dashboard
-abre Expense com retorno tipado e `returnToPrevious`; solicita
+abre Expense com retorno tipado, `returnToPrevious` e o mês selecionado; solicita
 DashboardExpensesChanged somente após despesa confirmada, contexto montado e
 mesma instância viva do DashboardBloc. Cancelamento não solicita atualização.
+
+O core registra `IExpenseCalendar` como singleton lazy, com contrato e
+implementação em `expense_date_window.dart`. Dashboard e Expense recebem o
+contrato na composição. Cada cálculo recebe a data civil de referência e
+produz uma `ExpenseDateWindow` imutável. Na edição, a janela também inclui o
+mês da data salva quando necessário.
 
 ## Widgets nativos e Root
 

@@ -17,9 +17,9 @@ final class const ExpenseActionButtonWidget({
         child: IconButtonWidget(
           width: 48.0,
           height: 48.0,
-          iconSize: 20.0,
+          iconSize: 26.0,
           onPress: onTap,
-          icon: Icons.receipt_long_outlined,
+          icon: Icons.add,
           iconColor: context.colors.onPrimary,
           backgroundColor: context.colors.primary,
           borderRadius: context.radius.cornerRadius100,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
 import 'package:cordato/features/core/presentation/enums/route_enum.dart';
+import 'package:cordato/features/core/presentation/expense_date_window.dart';
 import 'package:cordato/features/core/presentation/formatters/date_formatter.dart';
 import 'package:cordato/features/core/presentation/formatters/money_formatter.dart';
 import 'package:cordato/features/core/presentation/extensions/bloc_scoped_extension.dart';
@@ -81,16 +82,23 @@ final expenseModule = createModule(
             _ => null,
           };
 
-          final previous = switch (state.arguments) {
-            (returnToPrevious: final bool previous) => previous,
-            _ => false,
+          final (previous, selectedMonth) = switch (state.arguments) {
+            (
+              returnToPrevious: final bool previous,
+              selectedMonth: final DateTime month,
+            ) =>
+              (previous, month),
+            (returnToPrevious: final bool previous) => (previous, null),
+            _ => (false, null),
           };
 
           return ExpenseScreen(
-            key: ValueKey((id, previous)),
+            key: ValueKey((id, previous, selectedMonth)),
             id: id,
             returnToPrevious: previous,
+            selectedMonth: selectedMonth,
             expenseBloc: inject<ExpenseBloc>,
+            calendar: inject<IExpenseCalendar>(),
             dateFormatter: inject<IDateFormatter>(),
             moneyFormatter: inject<IMoneyFormatter>(),
             validator: inject<ExpenseFormValidator>(),

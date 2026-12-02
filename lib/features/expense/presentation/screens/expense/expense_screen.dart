@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart' show ModularNavigationX;
 
+import 'package:cordato/features/core/presentation/expense_date_window.dart';
 import 'package:cordato/features/core/presentation/screens/error_screen.dart';
 import 'package:cordato/features/core/presentation/formatters/date_formatter.dart';
 import 'package:cordato/features/core/presentation/formatters/money_formatter.dart';
@@ -24,6 +25,8 @@ final class const ExpenseScreen({
   super.key,
   final int? id,
   final bool returnToPrevious = false,
+  final DateTime? selectedMonth,
+  required final IExpenseCalendar calendar,
   required final IDateFormatter dateFormatter,
   required final IMoneyFormatter moneyFormatter,
   required final ExpenseFormValidator validator,
@@ -72,8 +75,10 @@ final class _ExpenseScreenState extends State<ExpenseScreen>
           id: id,
           expenseBloc: bloc,
           enabled: !isLoading,
+          calendar: widget.calendar,
           validator: widget.validator,
           initialExpense: initialExpense,
+          selectedMonth: widget.selectedMonth,
           dateFormatter: widget.dateFormatter,
           moneyFormatter: widget.moneyFormatter,
           suggestionsBloc: widget.suggestionsBloc,

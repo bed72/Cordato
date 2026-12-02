@@ -32,7 +32,7 @@ mixin ExpenseFormWidgetStateMixin on State<ExpenseFormWidget> {
   String? centsFailure;
   String? descriptionFailure;
   bool _isPickerOpen = false;
-  DateTime occurredOn = DateUtils.dateOnly(.now());
+  late DateTime occurredOn;
 
   bool get isEditing => widget.id != null;
 
@@ -73,7 +73,10 @@ mixin ExpenseFormWidgetStateMixin on State<ExpenseFormWidget> {
     cents = widget.initialExpense?.cents.cents ?? 0;
     category = widget.initialExpense?.category ?? .other;
     occurredOn =
-        widget.initialExpense?.occurredOn ?? DateUtils.dateOnly(.now());
+        widget.initialExpense?.occurredOn ??
+        widget.calendar
+            .windowFor(today: DateTime.now())
+            .initial(widget.selectedMonth);
     descriptionController.addListener(_refreshSubmit);
   }
 
@@ -224,7 +227,13 @@ mixin ExpenseFormWidgetStateMixin on State<ExpenseFormWidget> {
       final selectedDate = await showBottomSheetWidget<DateTime>(
         context: context,
         title: 'Data do gasto',
-        child: ExpenseDatePickerWidget(date: occurredOn),
+        child: ExpenseDatePickerWidget(
+          date: occurredOn,
+          dateWindow: widget.calendar.windowFor(
+            today: DateTime.now(),
+            date: widget.initialExpense?.occurredOn,
+          ),
+        ),
       );
 
       if (!mounted) {
@@ -371,7 +380,9 @@ mixin ExpenseFormWidgetStateMixin on State<ExpenseFormWidget> {
       dateFailure = null;
       centsFailure = null;
       descriptionFailure = null;
-      occurredOn = DateUtils.dateOnly(.now());
+      occurredOn = widget.calendar
+          .windowFor(today: DateTime.now())
+          .initial(widget.selectedMonth);
     });
   }
 

@@ -5,6 +5,7 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:cordato/features/core/domain/entities/errors_entity.dart';
+import 'package:cordato/features/core/presentation/expense_date_window.dart';
 
 import 'package:cordato/features/user/domain/entities/user_entity.dart';
 import 'package:cordato/features/user/application/exceptions/user_exception.dart';
@@ -62,15 +63,14 @@ void main() {
   Future<ExpensePageEntity> history() =>
       expenses.get(pageSize: 1, sort: 'occurred_on');
 
-  DashboardBloc create({DateTime? date}) {
-    final bloc = DashboardBloc(
-      userRepository: users,
-      expenseRepository: expenses,
-      metricsRepository: metricsRepository,
-    );
-    bloc.emit(DashboardState(currentMonth: date ?? today));
-    return bloc;
-  }
+  DashboardBloc create({DateTime? date, DateTime Function()? now}) =>
+      DashboardBloc(
+        userRepository: users,
+        expenseRepository: expenses,
+        metricsRepository: metricsRepository,
+        calendar: const ExpenseCalendar(),
+        now: now ?? () => date ?? today,
+      );
 
   Future<void> send(DashboardEvent event) async {
     bloc.add(event);
@@ -140,6 +140,7 @@ void main() {
           userRepository: users,
           expenseRepository: expenses,
           metricsRepository: metricsRepository,
+          calendar: const ExpenseCalendar(),
         );
         expect(bloc.state.currentMonth, DateTime(now.year, now.month));
         expect(bloc.state.selectedMonth, DateTime(now.year, now.month));
@@ -462,14 +463,25 @@ void main() {
     }
 
     for (final boundary in [
-      (month: DateTime(1), event: DashboardPreviousMonthRequested()),
-      (month: DateTime(9999, 12), event: DashboardNextMonthRequested()),
+      (month: DateTime(2025, 8), event: DashboardPreviousMonthRequested()),
+      (month: DateTime(2026, 6), event: DashboardNextMonthRequested()),
     ]) {
       test('blocks navigation beyond ${boundary.month}', () async {
         await bloc.close();
-        bloc = create(date: boundary.month);
+        bloc = create(date: DateTime(2026, 1, 19));
         await send(DashboardOpened());
+
+        for (int step = 0; step < 5; step++) {
+          await send(boundary.event);
+        }
         final ready = bloc.state;
+        expect(ready.selectedMonth, boundary.month);
+        expect(
+          (ready.canGoBack, ready.canGoForward),
+          boundary.event is DashboardPreviousMonthRequested
+              ? (false, true)
+              : (true, false),
+        );
         clearInteractions(metricsRepository);
 
         await send(boundary.event);
@@ -478,6 +490,26 @@ void main() {
         verifyZeroInteractions(metricsRepository);
       });
     }
+
+    test('refresh moves the window when the real month rolls over', () async {
+      await bloc.close();
+      DateTime now = DateTime(2026, 1, 31);
+      bloc = create(now: () => now);
+      await send(DashboardOpened());
+      for (int step = 0; step < 5; step++) {
+        await send(DashboardPreviousMonthRequested());
+      }
+      expect(bloc.state.selectedMonth, DateTime(2025, 8));
+
+      now = DateTime(2026, 2, 1);
+      await send(DashboardRefreshRequested());
+
+      expect(bloc.state.currentMonth, DateTime(2026, 2));
+      expect(bloc.state.selectedMonth, DateTime(2025, 9));
+      expect(bloc.state.metrics!.startDate, DateTime(2025, 9));
+      expect(bloc.state.canGoBack, isFalse);
+      expect(bloc.state.canGoForward, isTrue);
+    });
 
     test(
       'blocked events neither cancel nor queue work during loading',
@@ -782,7 +814,7 @@ void main() {
           return bloc = create();
         },
         seed: () => DashboardState(
-          currentMonth: today,
+          dateWindow: ExpenseDateWindow(today),
           phase: event is DashboardUserRequested
               ? DashboardPhaseEnum.ready
               : DashboardPhaseEnum.loading,
@@ -827,7 +859,7 @@ void main() {
             return bloc = create();
           },
           seed: () => DashboardState(
-            currentMonth: today,
+            dateWindow: ExpenseDateWindow(today),
             phase: event is DashboardUserRequested
                 ? DashboardPhaseEnum.ready
                 : DashboardPhaseEnum.loading,

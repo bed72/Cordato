@@ -6,6 +6,7 @@ import 'package:cordato/features/core/core_module.dart';
 import 'package:cordato/features/core/infrastructure/clients/database/database_client.dart';
 import 'package:cordato/features/core/infrastructure/clients/widget_client.dart';
 import 'package:cordato/features/core/infrastructure/clients/share/share_client.dart';
+import 'package:cordato/features/core/presentation/expense_date_window.dart';
 import 'package:cordato/features/core/presentation/formatters/date_formatter.dart';
 import 'package:cordato/features/core/presentation/formatters/money_formatter.dart';
 
@@ -36,6 +37,20 @@ void main() {
 
     expect(client, isA<WidgetClient>());
     expect(boot.injector.get<IWidgetClient>(), same(client));
+  });
+
+  test('the shared expense calendar uses the date of each request', () {
+    final calendar = boot.injector.get<IExpenseCalendar>();
+
+    expect(boot.injector.get<IExpenseCalendar>(), same(calendar));
+    expect(
+      calendar.windowFor(today: DateTime(2026, 1)).lastMonth,
+      DateTime(2026, 6),
+    );
+    expect(
+      calendar.windowFor(today: DateTime(2026, 2)).lastMonth,
+      DateTime(2026, 7),
+    );
   });
 
   test(

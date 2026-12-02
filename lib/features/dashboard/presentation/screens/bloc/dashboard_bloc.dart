@@ -4,6 +4,10 @@ import 'package:bloc/bloc.dart';
 import 'package:bloc_concurrency/bloc_concurrency.dart';
 
 import 'package:cordato/features/core/domain/entities/errors_entity.dart';
+import 'package:cordato/features/core/presentation/expense_date_window.dart';
+
+import 'package:cordato/features/dashboard/presentation/screens/bloc/dashboard_event.dart';
+import 'package:cordato/features/dashboard/presentation/screens/bloc/dashboard_state.dart';
 
 import 'package:cordato/features/user/domain/entities/user_entity.dart';
 import 'package:cordato/features/user/application/exceptions/user_exception.dart';
@@ -16,17 +20,16 @@ import 'package:cordato/features/expense/application/repositories/interface_expe
 import 'package:cordato/features/metrics/application/exceptions/metrics_exception.dart';
 import 'package:cordato/features/metrics/application/repositories/interface_metrics_repository.dart';
 
-import 'package:cordato/features/dashboard/presentation/screens/bloc/dashboard_event.dart';
-import 'package:cordato/features/dashboard/presentation/screens/bloc/dashboard_state.dart';
-
 final class DashboardBloc({
+  required final IExpenseCalendar _calendar,
   required final IUserRepository _userRepository,
   required final IExpenseRepository _expenseRepository,
   required final IMetricsRepository _metricsRepository,
+  final DateTime Function() _now = DateTime.now,
 }) extends Bloc<DashboardEvent, DashboardState> {
   bool _opened = false;
 
-  this : super(DashboardState()) {
+  this : super(DashboardState(dateWindow: _calendar.windowFor(today: _now()))) {
     on<DashboardEvent>(
       _load,
       transformer: (events, mapper) =>
@@ -51,24 +54,30 @@ final class DashboardBloc({
 
   Future<void> _load(DashboardEvent event, Emitter<DashboardState> emit) async {
     final previous = state;
-    final userOnly =
-        event is DashboardUserRequested && previous.phase == .ready;
+    final dateWindow = _calendar.windowFor(today: _now());
+    final currentMonth = dateWindow.current;
     final offset = switch (event) {
       DashboardPreviousMonthRequested() => -1,
       DashboardNextMonthRequested() => 1,
       _ => 0,
     };
 
-    final month = DateTime(
-      previous.selectedMonth.year,
-      previous.selectedMonth.month + offset,
-    );
+    final month = event is DashboardOpened
+        ? currentMonth
+        : dateWindow.clamp(
+            DateTime(
+              previous.selectedMonth.year,
+              previous.selectedMonth.month + offset,
+            ),
+          );
+    final userOnly =
+        event is DashboardUserRequested &&
+        previous.phase == .ready &&
+        month == previous.selectedMonth;
 
     _opened = true;
 
-    emit(
-      DashboardState(currentMonth: previous.currentMonth, selectedMonth: month),
-    );
+    emit(DashboardState(dateWindow: dateWindow, selectedMonth: month));
 
     try {
       if (userOnly) {
@@ -81,7 +90,7 @@ final class DashboardBloc({
             selectedMonth: month,
             metrics: previous.metrics,
             expenses: previous.expenses,
-            currentMonth: previous.currentMonth,
+            dateWindow: dateWindow,
             hasNoExpenseHistory: previous.hasNoExpenseHistory,
           ),
         );
@@ -115,7 +124,7 @@ final class DashboardBloc({
           metrics: metrics,
           expenses: expenses,
           selectedMonth: month,
-          currentMonth: previous.currentMonth,
+          dateWindow: dateWindow,
           hasNoExpenseHistory: history != null && history.items.isEmpty,
         ),
       );
@@ -124,7 +133,7 @@ final class DashboardBloc({
 
       emit(
         DashboardState(
-          currentMonth: previous.currentMonth,
+          dateWindow: dateWindow,
           selectedMonth: month,
           phase: .failure,
           financialError: switch (error) {

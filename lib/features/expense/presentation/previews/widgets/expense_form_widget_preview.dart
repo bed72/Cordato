@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'package:cordato/features/core/presentation/previews/preview.dart';
+import 'package:cordato/features/core/presentation/expense_date_window.dart';
 import 'package:cordato/features/core/presentation/formatters/date_formatter.dart';
 import 'package:cordato/features/core/presentation/formatters/money_formatter.dart';
 import 'package:cordato/features/core/presentation/previews/preview_resource_widget.dart';
@@ -99,6 +100,7 @@ Widget _formPreview({bool editing = false, bool loading = false}) {
         bloc: bloc,
         builder: (_, _) {
           final form = ExpenseFormWidget(
+            calendar: const ExpenseCalendar(),
             expenseBloc: bloc,
             enabled: !loading,
             suggestionsBloc: suggestions,

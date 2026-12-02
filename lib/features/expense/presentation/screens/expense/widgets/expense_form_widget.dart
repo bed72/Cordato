@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart' show ModularNavigationX;
 
+import 'package:cordato/features/core/presentation/expense_date_window.dart';
 import 'package:cordato/features/core/presentation/formatters/date_formatter.dart';
 import 'package:cordato/features/core/presentation/formatters/money_formatter.dart';
 
@@ -31,6 +32,8 @@ final class const ExpenseFormWidget({
   final bool enabled = true,
   final bool returnToPrevious = false,
   final ExpenseEntity? initialExpense,
+  final DateTime? selectedMonth,
+  required final IExpenseCalendar calendar,
   required final ExpenseBloc expenseBloc,
   required final IDateFormatter dateFormatter,
   required final IMoneyFormatter moneyFormatter,

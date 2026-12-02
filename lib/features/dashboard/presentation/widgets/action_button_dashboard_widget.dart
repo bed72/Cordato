@@ -21,14 +21,15 @@ final class const ActionButtonDashboardWidget({super.key})
   }
 
   Future<void> _openExpense(BuildContext context) async {
-    if (ModalRoute.of(context)?.isCurrent == false) {
-      return;
-    }
+    if (ModalRoute.of(context)?.isCurrent == false) return;
 
     final bloc = context.read<DashboardBloc>();
     final expense = await context.pushNamed<ExpenseEntity>(
       RouteEnum.expense.path,
-      arguments: (returnToPrevious: true),
+      arguments: (
+        returnToPrevious: true,
+        selectedMonth: bloc.state.selectedMonth,
+      ),
     );
 
     if (expense != null &&

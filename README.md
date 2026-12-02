@@ -94,8 +94,13 @@ histórico. A revisão não altera visibilidade nem autoriza reescrita do Git.
   baseadas no histórico local.
 - Resumo mensal e distribuição por categoria com dinheiro em centavos inteiros
   de BRL, derivados das despesas SQLite.
-- A Dashboard abre no mês atual, sem autenticação. As setas permitem consultar
-  meses anteriores e futuros, inclusive meses sem despesas.
+- A Dashboard abre no mês atual, sem autenticação. As setas consultam até cinco
+  meses anteriores e cinco futuros, inclusive meses vazios. O mês real conta
+  nos dois sentidos: em janeiro, o intervalo vai de agosto a junho. Nos
+  extremos, a seta correspondente fica visível e desabilitada.
+- Nova despesa pela Dashboard começa no primeiro dia do mês selecionado, ou
+  em hoje quando ele é o mês atual. O calendário usa os mesmos limites da
+  Dashboard; a edição preserva a data salva mesmo fora do intervalo.
 - Widget Android/iOS com resumo do mês e atalho para Nova despesa.
 - Configurações com Perfil local, Dados, Informações e Apoio voluntário via Pix.
 - Exportação CSV de todo o histórico local, com compartilhamento nativo.

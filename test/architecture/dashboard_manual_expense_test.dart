@@ -38,7 +38,13 @@ void main() {
     expect(source, contains('extends StatelessWidget'));
     expect(source, contains('context.pushNamed<ExpenseEntity>'));
     expect(source, contains('RouteEnum.expense.path'));
-    expect(source, contains('arguments: (returnToPrevious: true)'));
+    expect(
+      source,
+      matches(
+        r'arguments: \(\s*returnToPrevious: true,\s*'
+        r'selectedMonth: bloc\.state\.selectedMonth,\s*\)',
+      ),
+    );
     expect(source, contains('ModalRoute.of(context)?.isCurrent == false'));
     expect(source, contains('expense != null'));
     expect(source, contains('context.mounted'));

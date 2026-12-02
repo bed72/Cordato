@@ -63,16 +63,12 @@ final class _DashboardScreenState extends State<DashboardScreen>
                               isLoading: state.isLoading,
                               formatter: widget.dateFormatter,
                               selectedMonth: state.selectedMonth,
-                              showNavigation:
-                                  state.canGoBack || state.canGoForward,
-                              onPreviousMonth:
-                                  state.canGoBack && !state.isLoading
+                              onPreviousMonth: state.canGoBack
                                   ? () => bloc.add(
                                       DashboardPreviousMonthRequested(),
                                     )
                                   : null,
-                              onNextMonth:
-                                  state.canGoForward && !state.isLoading
+                              onNextMonth: state.canGoForward
                                   ? () =>
                                         bloc.add(DashboardNextMonthRequested())
                                   : null,

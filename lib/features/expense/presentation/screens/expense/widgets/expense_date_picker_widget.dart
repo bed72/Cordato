@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:syncfusion_flutter_datepicker/datepicker.dart';
 
+import 'package:cordato/features/core/presentation/expense_date_window.dart';
 import 'package:cordato/features/core/presentation/extensions/context_extension.dart';
 import 'package:cordato/features/core/presentation/widgets/buttons/elevated_button_widget.dart';
 
 final class const ExpenseDatePickerWidget({
   super.key,
   required final DateTime date,
+  required final ExpenseDateWindow dateWindow,
 }) extends StatefulWidget {
   @override
   State<ExpenseDatePickerWidget> createState() =>
@@ -20,7 +22,12 @@ final class _ExpenseDatePickerWidgetState
   @override
   void initState() {
     super.initState();
-    _selectedDate = DateUtils.dateOnly(widget.date);
+    final window = widget.dateWindow;
+    final date = DateUtils.dateOnly(widget.date);
+    _selectedDate =
+        date.isBefore(window.firstDay) || date.isAfter(window.lastDay)
+        ? window.initial(date)
+        : date;
   }
 
   @override
@@ -42,6 +49,8 @@ final class _ExpenseDatePickerWidgetState
                 selectionShape: .rectangle,
                 initialDisplayDate: _selectedDate,
                 initialSelectedDate: _selectedDate,
+                maxDate: widget.dateWindow.lastDay,
+                minDate: widget.dateWindow.firstDay,
                 selectionColor: context.colors.primary,
                 backgroundColor: context.colors.surface,
                 todayHighlightColor: context.colors.primary,

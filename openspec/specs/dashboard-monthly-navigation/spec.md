@@ -4,8 +4,9 @@
 > Consulte [a precedência atual](../../README.md). Retorno da listagem recarrega
 > mesmo sem alteração; retorno do cadastro exige resultado confirmado.
 > A regra vigente de navegação é a do [README](../../../README.md#estado-atual):
-> as setas permitem meses anteriores e futuros, inclusive vazios. O histórico
-> não limita a navegação nem ajusta a seleção durante a recarga.
+> as setas permitem cinco meses anteriores e cinco futuros em torno do mês
+> real, inclusive vazios, e ficam visíveis nos limites. O histórico não limita
+> a navegação. Nova despesa usa o mês da Dashboard para a data inicial.
 
 ## Purpose
 

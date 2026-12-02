@@ -1,6 +1,7 @@
 import 'package:flutter_modular/flutter_modular.dart';
 
 import 'package:cordato/features/core/presentation/enums/route_enum.dart';
+import 'package:cordato/features/core/presentation/expense_date_window.dart';
 import 'package:cordato/features/core/presentation/formatters/date_formatter.dart';
 import 'package:cordato/features/core/presentation/formatters/money_formatter.dart';
 
@@ -17,6 +18,7 @@ final dashboardModule = createModule(
     context
       ..add<DashboardBloc>(
         () => DashboardBloc(
+          calendar: inject<IExpenseCalendar>(),
           userRepository: inject<IUserRepository>(),
           expenseRepository: inject<IExpenseRepository>(),
           metricsRepository: inject<IMetricsRepository>(),
