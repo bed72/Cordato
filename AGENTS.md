@@ -2,7 +2,8 @@
 
 ## Fonte de verdade e escopo atual
 
-Estas regras orientam alterações no aplicativo Flutter Cordato e em seus testes.
+Estas regras orientam alterações no Cordato. As convenções de implementação e
+testes do app Flutter estão abaixo; o site tem seu próprio guia.
 A arquitetura canônica está em [ARCHITECTURE.md](ARCHITECTURE.md); execução,
 estado do produto e pendências estão em [README.md](README.md).
 Resultados anteriores estão no [histórico local](docs/history/local-transition.md)
@@ -32,6 +33,22 @@ Specs arquivadas e registros de execução são históricos. Em conflitos preval
 estas regras e ARCHITECTURE.md; consulte [openspec/README.md](openspec/README.md).
 Não restaure Supabase/RPC, CommandIt, Either, data sources ou ownership antigo.
 Pendências documentadas não autorizam mudanças incidentais de comportamento.
+
+## Instruções por área
+
+Antes de alterar uma das áreas abaixo, leia o guia correspondente, inclusive
+quando a tarefa começar na raiz ou atingir testes, composição ou código nativo
+fora do diretório do guia. No Codex, a descoberta automática vai da raiz até o
+diretório de trabalho inicial.
+
+| Área afetada | Guia |
+| --- | --- |
+| SQLite/Drift, schema, `DatabaseClient`, bootstrap e composição do banco | [Persistência](lib/features/core/infrastructure/clients/database/AGENTS.md) |
+| Perfil local e edição | [User](lib/features/user/AGENTS.md) |
+| Despesas, sugestões e exportação CSV | [Expense](lib/features/expense/AGENTS.md) |
+| Resumo mensal e agregações | [Metrics](lib/features/metrics/AGENTS.md) |
+| Root, atalhos e sincronização dos widgets Android/iOS | [Root e widgets nativos](lib/features/root/AGENTS.md) |
+| Site público e workflows do site | [Site](site/AGENTS.md) |
 
 ## Site público
 
@@ -63,246 +80,7 @@ Os textos do site e de Information devem permanecer coerentes com o app local.
   ficam em Markdown; preserve comentários existentes fora do escopo.
 - Não amplie uma tarefa localizada para migrar outras features ou ownerships.
 
-## DatabaseClient e transição para Drift
-
-`DatabaseClient` estende o banco gerado pelo Drift; não é wrapper, CRUD genérico,
-data source ou service locator. Não crie `IDatabaseClient`. Tabelas ficam em
-`core/infrastructure/clients/database/tables/`; registros e companions gerados
-ficam restritos à infraestrutura. Domain/application/presentation não importam
-Drift. UserRepository e ExpenseRepository recebem a instância por construtor;
-MetricsDao recebe a mesma instância compartilhada.
-
-Schema atual versão 1: `profiles` tem `id`, `name`, `seed`; índice único sobre
-constante permite no máximo um perfil. `expenses` possui `profile_id` obrigatório
-com `ON DELETE CASCADE`. IDs das duas tabelas são inteiros gerados pelo SQLite com
-`INTEGER PRIMARY KEY AUTOINCREMENT`; `profile_id` também é inteiro. Não gere
-IDs no app nem reinicie sqlite_sequence. Despesas têm centavos inteiros positivos, categoria padrão
-`other`, descrição anulável e data civil textual `YYYY-MM-DD` validada pelo SQLite,
-com default SQL date('now', 'localtime') quando omitida.
-A semântica das categorias continua pertencendo ao CategoryEnum de Expense.
-`CategoryEnum.fromValue` faz parsing estrito por texto, sem normalizar ou usar
-fallback para other; consumidores de Expense e Metrics usam esse parser.
-`encodeDatabaseDate`, em `database_date_codec.dart` junto ao client, valida anos
-1–9999 e serializa datas civis como YYYY-MM-DD, sem converter fuso. Expense e
-Metrics usam a função; Metrics valida os limites antes de acessar banco/widget.
-O core reforça integridade com CHECK SQL contendo os mesmos valores textuais,
-sem importar Expense ou duplicar o enum. O teste arquitetural
-`test/architecture/expense_category_schema_test.dart` compara as listas e testa
-inserção de todas as categorias. Categoria desconhecida, vazia ou nula é rejeitada
-pelo SQLite; novas categorias exigem atualização do enum, CHECK e migração.
-
-A conexão padrão é lazy, em Application Support/cordato.sqlite, com execução em
-isolate pelo NativeDatabase. Foreign keys são habilitadas antes do uso em toda
-abertura, inclusive executors injetados. Testes usam SQLite real em memória ou
-arquivo temporário, aguardam operações e fecham o client antes da limpeza.
-`DatabaseClient.configureConnection` registra cordato_lower como função escalar
-determinística usando String.toLowerCase de Dart, preservando Unicode sem remover
-acentos. A conexão padrão instala o setup no isolate. Executors nativos injetados
-que usam sugestões devem receber `setup: DatabaseClient.configureConnection`
-antes de interceptors; SQL não registra funções Dart. O core não importa DAOs
-das features. Essa função não altera schema nem exige migração.
-Não há migração de Localstore/ToStore nem leitura/exclusão de seus arquivos.
-`runDatabaseOperation`, em `database_operation.dart` junto ao client, centraliza
-as falhas operacionais SQLite/filesystem e desembrulha DriftRemoteException.
-Repositories fornecem a factory da exceção de aplicação; o core não importa
-exceções das features. Preserve causa/stack inesperadas, sem retry ou reset.
-A função não recebe banco nem inicia transações. Mantenha validações prévias e
-publicação nativa fora do callback; consultas, mapeamento e transações existentes
-permanecem sob responsabilidade dos repositories.
-Sem usuários, o schema não publicado foi consolidado na versão 1 por decisão
-do usuário, com autoincrement, default de data local e CHECK de categorias.
-Não há migrações de versões SQLite experimentais anteriores nem seus testes/fixtures.
-Arquivos experimentais incompatíveis, inclusive versões 2/3 ou versões 1 com
-outras definições, precisam ser recriados manualmente; o app não os apaga,
-não faz downgrade nem reset automático.
-Novas versões do schema exigem migrações explícitas e testes; não faça reset
-destrutivo como fallback. Regenere com `dart run build_runner build` e versione
-`database_client.g.dart`. Comentários emitidos pelo gerador não são código manual.
-Regras de nomenclatura manual não se aplicam a `*.g.dart`; não edite arquivos
-gerados para remover nomes emitidos pelo Drift. O teste arquitetural de nomes
-continua verificando todos os arquivos Dart escritos à mão.
-Preserve o construtor convencional atual do client; mudanças nessa declaração
-exigem validar a geração com drift_dev, não somente a análise Dart.
-
-Contrato aprovado para a futura integração: antes de operar, existe um perfil
-com ID novo, nome Cordato e seed aleatória. Editar nome/seed preserva ID.
-Apagar os dados remove o perfil e seus dependentes por cascade e cria outro
-perfil padrão com novo ID/seed, na mesma transação. Isso não é autenticação.
-O schema garante no máximo um perfil; UserRepository o inicializa sob demanda,
-sem bootstrap externo. Troca transacional por exclusão, invalidação de tarefas
-antigas e limpeza do widget ainda não estão implementadas. Views e IA ficam
-fora desta etapa.
-O registro usa `addLazySingleton<DatabaseClient>(DatabaseClient.new)`; não abre
-storage nem cria perfil ao resolver. O Modular 7 atual não expõe callback de
-descarte no ModularContext: não presuma que dispose do injector aguarde `close`.
-Testes que resolvem o client fecham explicitamente a instância. A coordenação do
-fechamento assíncrono no root permanece pendente, sem ownership pelas screens.
-Não prometa criptografia, apagamento físico irrecuperável ou backup.
-
-### Bootstrap atual e limite do legado
-
-`main` monta o app sem inicializar perfil ou storage. `appModule` é estático;
-o core registra DatabaseClient lazy, formatadores e IWidgetClient. O registro
-de Localstore foi removido. Metrics e composição global usam o mesmo SQLite,
-sem wrappers ou inicializadores adicionais. O contrato do fork anterior e resultados antigos
-ficam em docs/history, não são instruções de instalação para o checkout atual.
-
-## Contratos locais das features
-
-User, Expense e Metrics abaixo usam Drift sobre o mesmo banco.
-
-### User
-
-UserEntity possui `id`, `name` e `seed` obrigatórios, sem e-mail ou autenticação.
-IUserRepository expõe `get` e `update({name, seed})`, sem exclusão de conta.
-UserRepository recebe DatabaseClient e usa a tabela `profiles`. `get` consulta
-e cria o perfil ausente em transação, com nome Cordato e seed de 16 bytes de
-Random.secure em hexadecimal. O ID é inteiro, gerado pelo banco e obtido por
-insertReturning; UserEntity e UserResponse usam int para ID. Leituras seguintes
-preservam o perfil; chamadas concorrentes no banco compartilhado não duplicam a criação.
-Não crie inicializador externo, identidade, sessão ou cache adicional.
-Dados antigos não são migrados. UserResponse converte o registro tipado do Drift
-em entidade pura, sem parser JSON legado. `seed` não é anulável; texto vazio é
-preservado. UI usa seed, mantendo avatar como conceito visual.
-
-Updates executam leitura/criação, atualização somente dos campos fornecidos e
-leitura do perfil final na mesma transação, preservando ID e campos omitidos.
-Sem campos apenas leem (ou inicializam se ausente), sem UPDATE. Não crie fila de
-Futures ou estado pendente. Falhas operacionais BUSY, LOCKED, READONLY, IOERR,
-FULL, CANTOPEN e FileSystemException viram UserException segura. Erros SQL,
-constraints, corrupção, parsing e programação propagam; erros remotos do Drift
-são desembrulhados preservando causa/stack. Não há retry automático nem reset.
-Mensagens nativas do banco não chegam à UI.
-
-Testes usam SQLite real em memória/arquivo, inclusive isolate, transações,
-concorrência e persistência. `ProfileQueryInterceptor` em `test/support/user/fakes/`
-permite falhas e operações pendentes sem mockar o repository concreto.
-
-User/Edit mantêm factories estáveis e ownership dos Blocs pela screen.
-Dashboard consulta somente o contrato atualizado. Rotas User não exigem sessão.
-User possui um único `userModule`, sem path, com binds e rotas completas.
-Não separe dependências em outro módulo nem restrinja o repository ao lifecycle
-da rota: Dashboard o consome sem visitar User.
-Nome é validado na apresentação com 2–32 code points Unicode após trim;
-Bloc/repository não normalizam a entrada.
-
-### Expense
-
-ExpenseRepository recebe DatabaseClient, IWidgetClient e SuggestionsDao
-diretamente. O DAO em `expense/infrastructure/daos/` estende DatabaseAccessor,
-usa o mesmo banco e é registrado como singleton lazy no expenseModule. Não crie
-interface, service ou wrapper CRUD para o DAO. Ele retorna registros tipados
-somente para infrastructure; mapeamento e falhas de aplicação ficam no repository.
-O arquivo do DAO é `expense/infrastructure/daos/suggestions_dao.dart`.
-Expense usa `expenses`, IDs int autoincrementais e `profile_id` inteiro com cascade.
-Categorias usam o enum puro `CategoryEnum` em `expense/domain/enums/category_enum.dart`;
-não restaure o nome anterior ExpenseCategoryEnum nos consumidores atuais.
-IDs de entidades, sugestões, contratos, eventos, estados e argumentos de edição
-são int; Metrics mantém seu ID sintético textual. Não exponha profile_id na UI.
-Criação usa INSERT SELECT FROM profiles RETURNING, sem SELECT preparatório;
-ausente gera ExpenseException com
-`profile_not_found`, sem criar perfil nem depender de UserRepository. A inicialização
-continua pertencendo a User. Abrir o formulário antes de User inicializar não
-garante criação: falha segura permite retry manual, sem bootstrap incidental.
-
-Centavos inteiros positivos, categoria padrão other, descrição anulável e data
-civil `YYYY-MM-DD` são preservados. O default hoje pertence ao SQLite, usando
-date('now', 'localtime'), não DateTime.now no repository. Create sem data omite
-a coluna para usar o default; data explícita preserva seus componentes civis.
-Validação de centavos pertence ao repository. Datas fora dos anos 1–9999 são
-ArgumentError. Descrição nula vira
-texto vazio na projeção; trim ocorre somente na criação/edição.
-
-Listagem filtra, ordena e pagina no SQL, usando offset/limite mais um. Ordenações
-aceitam somente campos conhecidos; padrão data/ID decrescentes, desempate de
-outras ordenações por ID numérico ascendente. Descrição nula ordena como vazia.
-Filtros incluem os dois dias civis e o perfil por subconsulta, aproveitando o
-índice expenses_profile_date; não há snapshot entre páginas da listagem.
-
-Sugestões usam uma consulta SQL no DAO, sem loop, OFFSET ou transação explícita.
-CTE materializada filtra perfil, descrições válidas e correspondência literal com
-instr(cordato_lower(description), parâmetro lowercase), ordena por data/ID
-decrescentes e limita a 30. ROW_NUMBER por descrição lowercase deduplica depois
-do limite, preservando a ocorrência mais recente e a ordem final. Query é sempre
-parâmetro vinculado, não LIKE ou regex; Unicode segue Dart sem remoção de acentos
-ou normalização adicional. A instrução já fornece snapshot consistente; uma
-busca sem correspondências pode percorrer o histórico, mas só retorna até 30
-registros. Aceitar sugestão aplica categoria inclusive other, preservando data/valor.
-
-ID inexistente gera ExpenseException com expense_not_found pelo retorno vazio
-de UPDATE RETURNING ou pela contagem zero do DELETE. Updates gravam somente
-campos fornecidos em uma instrução, preservando perfil/demais campos inclusive
-sob concorrência. Create/update mantêm transação para reverter se o mapeamento
-do retorno falhar e publicar somente após commit. DELETE é uma instrução atômica
-sem leitura ou transação explícita adicional.
-A verificação de campos fornecidos usa null, não valor verdadeiro/texto não vazio.
-Sem campos apenas leem, sem refresh; descrição vazia e categoria other são updates.
-Mutações solicitam refresh nativo somente
-após commit, fora do tratamento de falhas de storage e sem alterar formato nativo.
-Falhas operacionais SQLite/filesystem seguem a classificação segura de User;
-SQL, constraints, corrupção, parsing e programação propagam, sem retry ou reset.
-ExpenseResponse/ExpenseSuggestionResponse mapeiam registros tipados, sem JSON
-legado. Testes usam SQLite real e ExpenseQueryInterceptor em suporte da feature
-para falhas/operações pendentes. Expense/Expenses preservam ownership pela screen
-e sugestões pelo provide. IExpenseExportRepository e ExpenseExportRepository
-exportam todo o histórico em um SELECT no Drift, ordenado por data/ID crescente,
-com filtro do perfil por subconsulta e sem criar perfil, paginação ou escritas.
-Ausência de despesas retorna null, sem CSV vazio. ExpenseCsvSerializer produz
-UTF-8 com BOM, separador ponto e vírgula, CRLF, datas civis dd/MM/yyyy,
-categoria textual estável e valores calculados de centavos sem double.
-Textos potencialmente interpretados como fórmulas recebem apóstrofo somente
-na exportação. Falhas não geram arquivos parciais apresentados como sucesso.
-
-### Metrics
-
-Metrics é projeção local somente leitura de `expenses`, sem tabela própria,
-cache, triggers ou escritas em Expense. MetricsRepository recebe MetricsDao e
-IWidgetClient. MetricsDao em `infrastructure/daos/metrics_dao.dart` estende
-DatabaseAccessor sobre o DatabaseClient compartilhado, registrado singleton lazy
-no metricsModule. Não crie interface, service ou wrapper CRUD para o DAO.
-Uma única consulta parametrizada filtra perfil por subconsulta e os dois limites
-civis inclusivos do mês, usando SUM(amount), MIN(amount), GROUP BY e ORDER BY category.
-Os limites inclusivos suportam até dezembro de 9999. Não há View, alteração de
-schema, loop, paginação ou transação explícita. O índice expenses_profile_date
-atende ao filtro; a instrução oferece snapshot consistente.
-Registros tipados ficam na infraestrutura; validação, response e falhas de
-aplicação pertencem ao repository.
-Sem datas usa o mês atual;
-intervalos incompletos ou não mensais geram MetricsException antes da leitura.
-Anos fora de 1–9999 geram ArgumentError antes de acessar banco/widget.
-
-Total e distribuição vêm dos mesmos grupos; centavos são inteiros e percentuais
-são calculados em Metrics sem arredondamento antecipado. Categorias têm ordem
-textual determinística; ID sintético `monthly-yyyy-MM` é estável.
-Grupos usam `ExpenseCategoryMetricsResponse` em `infrastructure/responses/`;
-repository monta o resumo mensal, sem camada `projections/`.
-Sem agrupamento categories é null; mês vazio agrupado tem lista vazia imutável.
-Entidades mensal/de categoria e response usam `total` em centavos, não
-`totalAmount`. Grupos são construídos em SQL, sem parser JSON de agregados;
-despesas usam `amount`.
-`ExpenseMetricsPagesExtension` está em `expense_metrics_categories_extension.dart`.
-Paginação visual remove categorias não positivas, ordena por total decrescente
-com desempate estável e agrupa até três; a dica só aparece na última página com
-uma categoria quando existem várias páginas.
-
-Infrastructure valida categorias pelo enum puro de Expense, sem importar sua
-implementação ou criar dependência reversa. Parsing inválido, categorias
-desconhecidas, centavos não positivos, somas inválidas e overflow por categoria
-ou mensal são inesperados. Overflow de SUM propaga como erro SQLite, sem
-publicar zero fabricado; MIN(amount) permite rejeitar centavos não positivos
-mesmo com soma positiva se constraints forem burladas. Isso não comprova auditoria de corrupção.
-
-Falhas operacionais SQLite/filesystem seguem a classificação segura de User/Expense,
-com desembrulho de causas remotas do Drift e preservação de causa/stack inesperadas.
-Sem mensagens nativas na UI, fallback para zero ou retry automático. Só o mês atual captura
-revisão antes da leitura e aguarda publicação nativa, inclusive zero válido.
-Publicação fica fora do tratamento de falhas de storage.
-Testes usam SQLite real em memória/arquivo/isolate e MetricsQueryInterceptor em
-`test/support/metrics/fakes/` para falhas, SQL/parâmetros e operações pendentes.
-Preserve IMetricsRepository, UI, ownership, módulo único sem path, formatos e
-revisões nativas.
-
-### Dashboard, Settings e Information
+## Dashboard, Settings e Information
 
 Dashboard não contém áudio, speech, gravação, toque longo ou dependências de
 microfone, inclusive em previews. O botão manual usa IconButtonWidget do core,
@@ -346,39 +124,6 @@ Distinga arquivos exportados anteriormente de backup restaurável, suporte de
 acesso remoto ao banco, cópias do sistema de backup próprio e apoio Pix de
 processamento de pagamentos. Não prometa criptografia, recuperação ou
 conformidade jurídica já verificadas. Backup/restore nativo será tarefa posterior.
-
-### Root e widgets nativos
-
-Root não depende de Session/Authentication. `main` abre Dashboard sem inicializar
-perfil/storage; `/` é fallback visual e sua política pura aponta à Dashboard.
-AppWidget possui somente WidgetLaunchBloc e WidgetSyncBloc por factories
-estáveis, com fechamento no lifecycle.
-Tipos de integração usam `WidgetLaunch*`/`WidgetSync*` e arquivos `widget_*`,
-incluindo eventos, estados, repositories e testes, sem prefixo `Home`/`home_`.
-O parâmetro nativo `homeWidget` da URI e o plugin `home_widget` permanecem.
-
-O atalho fica pendente até Navigator estar disponível e abre Dashboard → criação,
-preservando criações sem confundi-las com edição. Use RouteStates reais de
-`popUntil`: no Modular 7, `routeState` representa a base e Page.name não identifica
-rotas empilhadas. Não restaure políticas de sessão ou redirect deferral.
-
-Launch usa IWidgetLaunchRepository para leitura/observação; infrastructure
-filtra URIs antes de expor sinais. AppWidget não recebe client/streams nativos;
-plugin não entra na apresentação.
-
-WidgetSyncStartedEvent observa pedidos de atualização com `emit.onEach` em
-handler contínuo e solicita o resumo inicial. Refreshes restartable habilitam a
-publicação por IWidgetSyncRepository.enable antes de consultar Metrics.
-O adapter usa `setMonthly(active: true)` apenas como habilitação do
-client, não identidade ou sessão. Não há refresh periódico ou retry automático.
-
-Expense sinaliza mutações pelo client compartilhado sem importar Metrics/Root.
-Root compõe os contratos em WidgetSyncRepository. Preserve revisões e
-serialização para bloquear respostas obsoletas. Snapshot contém somente mês e
-centavos, sem credenciais; mês incompatível mostra “Abra para atualizar”.
-iOS usa `group.com.bed.cordato` nos dois targets. Não faça HTTP ou cadastro em
-background no widget nem converta dinheiro para double ao formatá-lo.
-Não altere formatos/implementações nativas incidentalmente.
 
 ## Camadas e arquivos
 
@@ -581,7 +326,7 @@ Previews manuais permanecem; preserve testes unitários e arquiteturais.
 
 - Use mocktail, bloc_test e flutter_test. Blocs mockam contrato de repository.
 - User/Expense/Metrics usam Drift real com interceptors específicos de testes,
-  conforme seus contratos acima. Feche o client antes de remover arquivos;
+  conforme os guias por área. Feche o client antes de remover arquivos;
   não restaure doubles ou suporte de storage Localstore.
 - Composição global não simula módulos inteiros; pode simular canal nativo,
   sem montar UI. Preserve cobertura real de Metrics/composição.
@@ -644,8 +389,9 @@ BASE_URL não configura o banco local nem autoriza integração remota.
 
 ## Revisão e documentação
 
-Mudanças estruturais atualizam ARCHITECTURE.md; convenções/testes atualizam este
-arquivo; produto/configuração atualizam README.md; release atualiza android/README.md.
+Mudanças estruturais atualizam ARCHITECTURE.md; convenções/testes atualizam
+o AGENTS.md responsável; produto/configuração atualizam README.md; release
+atualiza android/README.md.
 Preserve specs/changes históricas; identifique precedência em openspec/README.md.
 Resultados anteriores ficam em docs/history, sem se tornarem instruções vigentes.
 Componentes usados exclusivamente em previews de recursos removidos, seus fakes e
