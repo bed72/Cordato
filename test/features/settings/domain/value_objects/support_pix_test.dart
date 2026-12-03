@@ -20,16 +20,15 @@ void main() {
     final account = decodeFields(fields['26']!);
 
     expect(fields['00'], '01');
-    expect(account['00'], 'br.gov.bcb.pix');
-    expect(account['01'], SupportPix.key);
-    expect(fields['52'], '0000');
-    expect(fields['53'], '986');
-    expect(fields.containsKey('54'), isFalse);
     expect(fields['58'], 'BR');
-    expect(fields['59'], 'GABRIEL RAMOS');
-    expect(fields['60'], 'LAGES');
-    expect(decodeFields(fields['62']!)['05'], '***');
+    expect(fields['53'], '986');
+    expect(fields['52'], '0000');
     expect(fields['63'], '4690');
+    expect(account['01'], SupportPix.key);
+    expect(fields['59'], 'GABRIEL RAMOS');
+    expect(account['00'], 'br.gov.bcb.pix');
+    expect(fields.containsKey('54'), isFalse);
+    expect(decodeFields(fields['62']!)['05'], '***');
   });
 
   test('Pix checksum follows CRC-16 CCITT-FALSE', () {

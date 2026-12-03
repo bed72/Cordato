@@ -12,7 +12,7 @@ final class const SupportPixWidget({
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final recipient = '${SupportPix.recipient} · ${SupportPix.city}';
+      final recipient = SupportPix.recipient;
       final recipientStyle = context.typography.bodyMedium;
       final painter = TextPainter(
         text: TextSpan(text: recipient, style: recipientStyle),

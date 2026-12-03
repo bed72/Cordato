@@ -1,5 +1,4 @@
 abstract final class SupportPix {
-  static const String city = 'Lages, SC';
   static const String recipient = 'Gabriel Ramos';
   static const String key = '1adca171-e867-4451-bf2f-458f76c1583d';
   static const String copyAndPaste =
