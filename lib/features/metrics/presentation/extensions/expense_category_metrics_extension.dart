@@ -42,7 +42,7 @@ extension ExpenseCategoryMetricsExtension on ExpenseCategoryMetricsEntity {
     'services' => 'Serviços',
     'education' => 'Educação',
     'transport' => 'Transporte',
-    'financing' => 'Crédito',
+    'financing' => 'Financiamentos',
     'bills_and_invoices' => 'Faturas e boletos',
     'pets' => 'Pets',
     'investments' => 'Investimentos',

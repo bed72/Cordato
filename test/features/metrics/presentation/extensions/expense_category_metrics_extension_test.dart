@@ -19,7 +19,7 @@ void main() {
       'insurance': 'Seguros',
       'transport': 'Transporte',
       'education': 'Educação',
-      'financing': 'Crédito',
+      'financing': 'Financiamentos',
       'bills_and_invoices': 'Faturas e boletos',
       'investments': 'Investimentos',
       'subscriptions': 'Assinaturas',
@@ -45,7 +45,6 @@ void main() {
           }}.webp',
         );
         expect(category.asset.alt, switch (entry.key) {
-          'financing' => 'Financiamentos',
           'pets' => 'Animais de estimação',
           'personal_care' => 'Cuidados pessoais',
           _ => entry.value,
