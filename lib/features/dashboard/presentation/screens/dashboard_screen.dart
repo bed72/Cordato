@@ -102,7 +102,7 @@ final class _DashboardScreenState extends State<DashboardScreen>
                           SliverPadding(
                             padding: .only(
                               bottom:
-                                  96.0 + MediaQuery.paddingOf(context).bottom,
+                                  68.0 + MediaQuery.paddingOf(context).bottom,
                             ),
                             sliver: SliverList.list(
                               children: [
